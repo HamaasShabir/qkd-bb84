@@ -209,3 +209,8 @@ class EmbeddedDashboard:
                 self._st[f].set_text(str(v))
                 self._st[f].set_color(col.get(str(v), WHITE))
         self.canvas.draw_idle()
+
+    def update_pipeline(self, qubits=0, sifted=0,
+                        after_qber=0, aes_bits=256, msg_bytes=0):
+        self._draw_pipeline(qubits, sifted, after_qber, aes_bits, msg_bytes)
+        self.canvas.draw_idle()
