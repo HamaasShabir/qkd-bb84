@@ -169,3 +169,30 @@ class EmbeddedDashboard:
     def _init_chat(self):
         self._style(self.ax_chat, "End-to-End Encrypted Chat")
         self.ax_chat.set_xticks([]); self.ax_chat.set_yticks([])
+
+    # ── Public update methods ─────────────────────────────────────────────────
+    def update_qber(self, running_qber, eve_err=None):
+        if not len(running_qber):
+            return
+        x = np.arange(len(running_qber))
+        self.qber_line.set_data(x, running_qber)
+        self.ax_qber.set_xlim(0, max(10, len(running_qber)))
+        cur = running_qber[-1]
+        if cur > QBER_THRESHOLD:
+            self.qber_line.set_color(RED)
+            self.ax_qber.set_title("EAVESDROPPER DETECTED ⚠",
+                color=RED, fontsize=9, fontweight="bold", pad=6)
+        elif cur > CHANNEL_NOISE_FLOOR+0.02:
+            self.qber_line.set_color(ORANGE)
+            self.ax_qber.set_title("Live QBER — SUSPICIOUS",
+                color=ORANGE, fontsize=9, fontweight="bold", pad=6)
+        else:
+            self.qber_line.set_color(GREEN)
+            self.ax_qber.set_title("Live QBER — SECURE ✓",
+                color=GREEN, fontsize=9, fontweight="bold", pad=6)
+        if eve_err:
+            valid = [p for p in eve_err if p < len(running_qber)]
+            if valid:
+                ey = [running_qber[p] for p in valid]
+                self.eve_dots.set_offsets(np.column_stack([valid, ey]))
+        self.canvas.draw_idle()
