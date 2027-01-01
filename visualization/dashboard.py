@@ -225,3 +225,34 @@ class Dashboard:
         """Block until the user closes the dashboard window."""
         plt.ioff()
         plt.show(block=True)
+
+    # ── Compatibility aliases & missing methods ────────────────────────────────
+
+    def update_qubit_sample(self, alice_bits, alice_bases, bob_bases,
+                             bob_measurements, n=20):
+        """Display qubit sample table in the pipeline panel subtitle."""
+        # Summarise into a text overlay on the pipeline panel
+        ax = self.ax_pipeline
+        basis_sym = {0: "+", 1: "×"}
+        state_sym = {(0,0):"|0⟩",(1,0):"|1⟩",(0,1):"|+⟩",(1,1):"|−⟩"}
+        lines = ["  #  Alice  ABasis  State  BBasis  Match  BMeas"]
+        for i in range(min(8, len(alice_bits))):
+            ab   = int(alice_bits[i])
+            abas = int(alice_bases[i])
+            bbas = int(bob_bases[i])
+            bm   = int(bob_measurements[i]) if bob_measurements is not None else "?"
+            match = "✓" if abas == bbas else "✗"
+            lines.append(
+                f"  {i}    {ab}    {basis_sym[abas]}       "
+                f"{state_sym[(ab,abas)]}    {basis_sym[bbas]}     {match}     {bm}"
+            )
+        # Show as figure text (bottom left)
+        if hasattr(self, '_qubit_text'):
+            try: self._qubit_text.remove()
+            except Exception: pass
+        self._qubit_text = self.fig.text(
+            0.01, 0.01, "\n".join(lines),
+            color=GREY, fontsize=6, fontfamily="monospace",
+            verticalalignment="bottom"
+        )
+        self.fig.canvas.draw_idle()
