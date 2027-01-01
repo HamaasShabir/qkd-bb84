@@ -53,3 +53,10 @@ class Session:
         self.end_time = time.time()
         self._log(SessionState.KEY_CONFIRMED,
                   f"key={key_length}b fp={fingerprint}")
+
+    def abort(self, reason: str, qber: float = None):
+        self.data["abort_reason"] = reason
+        if qber is not None:
+            self.data["abort_qber_pct"] = round(qber * 100, 2)
+        self.end_time = time.time()
+        self._log(SessionState.ABORTED, reason)
