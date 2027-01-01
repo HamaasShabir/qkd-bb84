@@ -42,3 +42,34 @@ def _style(ax, title=""):
     ax.tick_params(colors=GREY, labelsize=8)
     if title:
         ax.set_title(title, color=WHITE, fontsize=10, fontweight="bold", pad=8)
+
+
+class Dashboard:
+    def __init__(self):
+        plt.style.use("dark_background")
+        self.fig = plt.figure(figsize=(18, 10), facecolor=BG)
+        try:
+            self.fig.canvas.manager.set_window_title("Enhanced QKD BB84 Framework")
+        except Exception:
+            pass
+
+        gs = gridspec.GridSpec(3, 3, figure=self.fig,
+                               hspace=0.45, wspace=0.35,
+                               left=0.06, right=0.97,
+                               top=0.93, bottom=0.08)
+
+        self.ax_qber     = self.fig.add_subplot(gs[0, :2])
+        self.ax_status   = self.fig.add_subplot(gs[0, 2])
+        self.ax_pipeline = self.fig.add_subplot(gs[1, :2])
+        self.ax_eve      = self.fig.add_subplot(gs[1, 2])
+        self.ax_chat     = self.fig.add_subplot(gs[2, :])
+
+        self._init_qber()
+        self._init_status()
+        self._init_pipeline()
+        self._init_eve()
+        self._init_chat()
+
+        self.fig.suptitle(
+            "Enhanced QKD BB84 Framework — Quantum-Secure Communication",
+            color=WHITE, fontsize=13, fontweight="bold", y=0.98)
