@@ -73,3 +73,9 @@ def start_server(host: str = "127.0.0.1", port: int = 8000):
     t    = threading.Thread(target=_srv.run, daemon=True)
     t.start()
     import time; time.sleep(0.8)   # Give server time to bind
+
+
+def stop_server():
+    global _srv
+    if _srv:
+        _srv.should_exit = True
