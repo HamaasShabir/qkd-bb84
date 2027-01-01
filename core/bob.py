@@ -28,3 +28,18 @@ class Bob:
         result = self.simulator.run(t, shots=SIMULATION_SHOTS).result()
         counts = result.get_counts()
         return int(max(counts, key=counts.get))
+
+    def measure_all(self, circuits: list, progress_callback=None) -> np.ndarray:
+        """
+        Measure every received qubit.
+        progress_callback(i, partial_results, total) called every 50 qubits.
+        partial_results is a numpy array of measurements so far.
+        """
+        results = []
+        total   = len(circuits)
+        for i, (qc, basis) in enumerate(zip(circuits, self.bases)):
+            results.append(self._measure_single(qc, int(basis)))
+            if progress_callback and i % 50 == 0 and i > 0:
+                progress_callback(i, np.array(results, dtype=int), total)
+        self.measurements = np.array(results, dtype=int)
+        return self.measurements
