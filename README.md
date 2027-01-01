@@ -81,3 +81,14 @@ enhanced_qkd/
 
 ---
 
+## What the Dashboard Shows
+
+- **QBER Graph** — Live error rate with 11% threshold line. Turns red when Eve is detected.
+- **Key Pipeline** — Bit count at each stage: raw → sifted → after QBER → AES key
+- **Session Status** — State machine, elapsed time, fingerprint, verdict
+- **Qubit Sample** — First 20 qubits: Alice's encoding vs Bob's measurement
+- **Eve Panel** — Intercept count, wrong basis guesses, estimated information gain
+- **Chat Window** — Plaintext → AES ciphertext → decrypted output
+
+---
+
