@@ -903,3 +903,23 @@ class QKDApp:
         except Exception:
             pass
         self.root.destroy()
+
+
+# =============================================================================
+# Entry point
+# =============================================================================
+def main():
+    # Style the ttk progress bar
+    root = tk.Tk()
+    style = ttk.Style(root)
+    style.theme_use("default")
+    style.configure("TProgressbar",
+                    troughcolor=DARK2,
+                    background=BLUE,
+                    bordercolor=BORDER,
+                    lightcolor=BLUE,
+                    darkcolor=BLUE)
+
+    app = QKDApp(root)
+    root.protocol("WM_DELETE_WINDOW", app.on_close)
+    root.mainloop()
