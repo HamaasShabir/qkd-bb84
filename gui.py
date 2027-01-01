@@ -895,3 +895,11 @@ class QKDApp:
             self.run_btn.config(state=tk.NORMAL, bg=BLUE, fg=BG)
             if self.badge.cget("text") == "● RUNNING":
                 self.badge.config(text="● DONE", fg=GREEN)
+
+    # ── Cleanup ───────────────────────────────────────────────────────────────
+    def on_close(self):
+        try:
+            stop_server()
+        except Exception:
+            pass
+        self.root.destroy()
