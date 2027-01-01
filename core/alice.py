@@ -48,3 +48,6 @@ class Alice:
     def announce_bases(self) -> np.ndarray:
         """Public — bases only, never bits."""
         return self.bases.copy()
+
+    def get_sifted_key(self, match_indices: np.ndarray) -> np.ndarray:
+        return self.bits[match_indices]
