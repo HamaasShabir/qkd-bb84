@@ -718,3 +718,8 @@ class QKDApp:
         self.log.insert(tk.END, msg+"\n", tag)
         self.log.see(tk.END)
         self.log.config(state=tk.DISABLED)
+
+    def _log_clear(self):
+        self.log.config(state=tk.NORMAL)
+        self.log.delete("1.0", tk.END)
+        self.log.config(state=tk.DISABLED)
