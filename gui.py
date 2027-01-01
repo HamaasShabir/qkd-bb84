@@ -133,3 +133,21 @@ class EmbeddedDashboard:
     def _init_pipeline(self):
         self._style(self.ax_pipeline, "Key Pipeline")
         self._draw_pipeline(0, 0, 0, 256, 0)
+
+    def _draw_pipeline(self, qubits, sifted, after_qber, aes_bits, msg_bytes):
+        ax = self.ax_pipeline
+        ax.cla(); self._style(ax, "Key Pipeline")
+        ax.set_xlabel("Bits / Bytes", color=GREY, fontsize=8)
+        labels = ["Qubits Sent","After Sifting","After QBER Sample",
+                  "AES Key (bits)","Message (bytes)"]
+        vals   = [qubits, sifted, after_qber, aes_bits, msg_bytes]
+        colors = [BLUE, "#44aaff", "#44ccff", GOLD, GREEN]
+        bars   = ax.barh(labels, vals, color=colors,
+                         edgecolor=BORDER, height=0.5)
+        ax.set_xlim(0, max(1100, max(vals)*1.15) if any(vals) else 1100)
+        for bar, val in zip(bars, vals):
+            if val > 0:
+                ax.text(bar.get_width()+8,
+                        bar.get_y()+bar.get_height()/2,
+                        str(val), va="center", ha="left",
+                        color=WHITE, fontsize=8)
