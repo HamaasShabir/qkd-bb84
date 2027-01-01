@@ -77,3 +77,10 @@ class Eve:
             "wrong_basis_pct":      round(wrong / n * 100, 1),
             "estimated_info_gain":  round((n - wrong) / n * 100, 1),
         }
+
+    def reset(self):
+        self.num_intercepted     = 0
+        self.num_wrong_basis     = 0
+        self.intercepted_indices = []
+        self.eve_bits            = []
+        self.eve_bases           = []
