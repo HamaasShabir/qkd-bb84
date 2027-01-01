@@ -22,3 +22,14 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 from config import QBER_THRESHOLD, CHANNEL_NOISE_FLOOR
+
+BG    = "#0d1117"
+PANEL = "#161b22"
+BORDER= "#30363d"
+WHITE = "#e6edf3"
+GREEN = "#39d353"
+RED   = "#f85149"
+BLUE  = "#58a6ff"
+GOLD  = "#ffd700"
+ORANGE= "#ff8c42"
+GREY  = "#8b949e"
