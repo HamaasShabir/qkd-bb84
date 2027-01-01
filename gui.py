@@ -537,3 +537,33 @@ class QKDApp:
             time.sleep(1.0)
         except Exception:
             pass
+
+    # ── Build UI ──────────────────────────────────────────────────────────────
+    def _build_ui(self):
+        # Top strip
+        top = tk.Frame(self.root, bg=BG)
+        top.pack(fill=tk.X, padx=10, pady=(8,0))
+        tk.Label(top, text="⚛  Enhanced QKD BB84 Framework",
+                 bg=BG, fg=BLUE, font=("Helvetica",16,"bold")).pack(side=tk.LEFT)
+        tk.Label(top, text="Quantum-Secure Communication with Active Eavesdropper Detection",
+                 bg=BG, fg=GREY, font=("Helvetica",9)).pack(side=tk.LEFT, padx=16)
+
+        # Main horizontal split
+        main = tk.PanedWindow(self.root, orient=tk.HORIZONTAL,
+                              bg=BG, sashwidth=5, sashrelief=tk.FLAT)
+        main.pack(fill=tk.BOTH, expand=True, padx=10, pady=8)
+
+        # ── Left panel: Controls + log ─────────────────────────────────────
+        left = tk.Frame(main, bg=BG, width=340)
+        main.add(left, minsize=300)
+
+        self._build_controls(left)
+        self._build_log(left)
+
+        # ── Right panel: Dashboard ─────────────────────────────────────────
+        right = tk.Frame(main, bg=BG)
+        main.add(right, minsize=600)
+
+        dash_frame = tk.Frame(right, bg=BG)
+        dash_frame.pack(fill=tk.BOTH, expand=True)
+        self.dashboard = EmbeddedDashboard(dash_frame)
