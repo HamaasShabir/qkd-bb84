@@ -125,3 +125,15 @@ class Dashboard:
             ax.text(0.04, 0.93-i*0.115, f+":", color=GREY, fontsize=8, transform=ax.transAxes, va="top")
             self._st[f] = ax.text(0.50, 0.93-i*0.115, "—", color=WHITE, fontsize=8,
                                    fontweight="bold", transform=ax.transAxes, va="top")
+
+    def update_status(self, **kw):
+        m = {"session_id":"Session ID","state":"State","duration":"Duration",
+             "qubits":"Qubits","sifted":"Sifted","qber":"QBER",
+             "eve_active":"Eve Active","outcome":"Outcome"}
+        c = {"KEY_CONFIRMED":GREEN,"ABORTED":RED,"TRANSMITTING":BLUE,"SIFTING":BLUE,"QBER_CHECK":ORANGE}
+        for k, v in kw.items():
+            f = m.get(k)
+            if f and f in self._st:
+                self._st[f].set_text(str(v))
+                self._st[f].set_color(c.get(str(v), WHITE))
+        self.fig.canvas.draw_idle()
