@@ -129,3 +129,7 @@ class EmbeddedDashboard:
             self._st[f] = ax.text(0.48, 0.96-i*0.12, "—", color=WHITE,
                                    fontsize=7.5, fontweight="bold",
                                    transform=ax.transAxes, va="top")
+
+    def _init_pipeline(self):
+        self._style(self.ax_pipeline, "Key Pipeline")
+        self._draw_pipeline(0, 0, 0, 256, 0)
