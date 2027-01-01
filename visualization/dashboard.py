@@ -137,3 +137,8 @@ class Dashboard:
                 self._st[f].set_text(str(v))
                 self._st[f].set_color(c.get(str(v), WHITE))
         self.fig.canvas.draw_idle()
+
+    def _init_pipeline(self):
+        _style(self.ax_pipeline, "Key Pipeline")
+        self.ax_pipeline.set_xlabel("Bits / Bytes", color=GREY, fontsize=8)
+        self._draw_pipeline(0, 0, 0, 256, 0)
