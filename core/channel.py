@@ -41,3 +41,8 @@ class QuantumChannel:
             current = self._apply_noise(current)
             transmitted.append(current)
         return transmitted
+
+    def reset(self):
+        self.noise_events = 0
+        if self.eve:
+            self.eve.reset()
