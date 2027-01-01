@@ -12,3 +12,4 @@ import numpy as np
 
 # ── Matplotlib embedded in Tk ─────────────────────────────────────────────────
 import matplotlib
+matplotlib.use("TkAgg")
