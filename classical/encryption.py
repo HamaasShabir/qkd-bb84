@@ -45,3 +45,6 @@ class Encryption:
 
         cipher = AES.new(self.key, AES.MODE_CBC, iv)
         return unpad(cipher.decrypt(ciphertext), BLOCK).decode("utf-8")
+
+    def ciphertext_hex(self, payload: bytes) -> str:
+        return payload[IV_SZ:-MAC_SZ].hex().upper()
