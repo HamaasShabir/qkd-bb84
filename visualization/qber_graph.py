@@ -52,3 +52,35 @@ class QBERGraph:
 
         ax.legend(loc="upper left", fontsize=8,
                   facecolor="#1a1a2e", edgecolor="#333333", labelcolor="white")
+
+    def update(self, running_qber: np.ndarray, eve_error_indices: list = None):
+        """Update the graph with new running QBER values."""
+        if len(running_qber) == 0:
+            return
+
+        x = np.arange(len(running_qber))
+        self.qber_line.set_data(x, running_qber)
+        self.ax.set_xlim(0, max(1, len(running_qber)))
+
+        # Colour the QBER line based on current value
+        current_qber = running_qber[-1]
+        if current_qber > QBER_THRESHOLD:
+            self.qber_line.set_color("#ff4444")
+            self.ax.set_title("EAVESDROPPER DETECTED", color="#ff4444",
+                              fontsize=12, fontweight="bold", pad=10)
+        elif current_qber > CHANNEL_NOISE_FLOOR + 0.02:
+            self.qber_line.set_color("#ffaa00")
+            self.ax.set_title("Live QBER Monitor — SUSPICIOUS", color="#ffaa00",
+                              fontsize=12, fontweight="bold", pad=10)
+        else:
+            self.qber_line.set_color("#44aaff")
+            self.ax.set_title("Live QBER Monitor — SECURE", color="#44ff88",
+                              fontsize=12, fontweight="bold", pad=10)
+
+        # Plot Eve error events
+        if eve_error_indices:
+            ex = [i for i in eve_error_indices if i < len(running_qber)]
+            ey = [running_qber[i] for i in ex]
+            self.eve_scatter.set_offsets(
+                np.column_stack([ex, ey]) if ex else np.empty((0, 2))
+            )
