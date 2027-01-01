@@ -271,3 +271,13 @@ class EmbeddedDashboard:
             ax.cla()
         self._init_all()
         self.canvas.draw_idle()
+
+
+# =============================================================================
+# QKD Pipeline runner (executes in a background thread)
+# =============================================================================
+class PipelineRunner:
+    """
+    Runs the QKD pipeline in a background thread.
+    Pushes (event_type, data) tuples into `out_q` for the GUI to consume.
+    """
