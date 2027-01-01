@@ -32,3 +32,7 @@ from classical.encryption     import Encryption
 from classical.server         import start_server, stop_server
 from visualization.dashboard  import Dashboard
 from visualization.explainer  import run_explainer
+
+console = Console()
+
+BASE_URL = f"http://{SERVER_HOST}:{SERVER_PORT}"
