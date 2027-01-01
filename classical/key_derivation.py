@@ -40,3 +40,7 @@ class KeyDerivation:
         fingerprint = aes_key.hex()[:16].upper()            # First 8 bytes as hex string
 
         return aes_key, fingerprint
+
+    @staticmethod
+    def fingerprints_match(fp1: str, fp2: str) -> bool:
+        return fp1.upper() == fp2.upper()
