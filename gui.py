@@ -688,3 +688,26 @@ class QKDApp:
         self.badge = tk.Label(ctrl, text="● IDLE", bg=BG, fg=GREY,
                                font=("Helvetica",10,"bold"))
         self.badge.pack(pady=(0,8))
+
+    def _build_log(self, parent):
+        lf = tk.LabelFrame(parent, text=" Pipeline Log ",
+                            bg=BG, fg=BLUE,
+                            font=("Helvetica",10,"bold"),
+                            bd=1, relief=tk.SOLID)
+        lf.pack(fill=tk.BOTH, expand=True, padx=6, pady=(0,6))
+
+        self.log = scrolledtext.ScrolledText(
+            lf, bg=PANEL, fg=WHITE,
+            font=("Courier",8), bd=0, relief=tk.FLAT,
+            insertbackground=WHITE, state=tk.DISABLED,
+            wrap=tk.WORD)
+        self.log.pack(fill=tk.BOTH, expand=True, padx=4, pady=4)
+
+        # Tag colours
+        self.log.tag_config("step",    foreground=BLUE)
+        self.log.tag_config("ok",      foreground=GREEN)
+        self.log.tag_config("warn",    foreground=ORANGE)
+        self.log.tag_config("error",   foreground=RED)
+        self.log.tag_config("header",  foreground=GOLD)
+        self.log.tag_config("dim",     foreground=GREY)
+        self.log.tag_config("mono",    font=("Courier",7), foreground=GREY)
