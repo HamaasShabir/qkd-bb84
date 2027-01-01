@@ -26,3 +26,10 @@ STATES = {
 
 RECTILINEAR_BASIS = [np.array([1, 0]), np.array([0, 1])]
 DIAGONAL_BASIS    = [np.array([SQRT2, SQRT2]), np.array([SQRT2, -SQRT2])]
+
+
+def _measurement_probs(state_vec: np.ndarray, basis: int) -> tuple:
+    """P(outcome) = |⟨basis_vector | state⟩|²  — Born rule"""
+    basis_vecs = RECTILINEAR_BASIS if basis == 0 else DIAGONAL_BASIS
+    probs = [abs(np.dot(bv.conj(), state_vec))**2 for bv in basis_vecs]
+    return tuple(round(p, 4) for p in probs)
