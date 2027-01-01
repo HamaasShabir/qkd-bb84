@@ -73,3 +73,13 @@ class EmbeddedDashboard:
         self.canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
 
         self._init_all()
+
+    # ── Styling helpers ───────────────────────────────────────────────────────
+    def _style(self, ax, title=""):
+        ax.set_facecolor(PANEL)
+        for sp in ax.spines.values():
+            sp.set_color(BORDER)
+        ax.tick_params(colors=GREY, labelsize=8)
+        if title:
+            ax.set_title(title, color=WHITE, fontsize=9,
+                         fontweight="bold", pad=6)
