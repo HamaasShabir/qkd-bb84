@@ -24,3 +24,11 @@ class KeyTooShortException(Exception):
         super().__init__(
             f"Sifted key too short: {length} bits (minimum {minimum} required)."
         )
+
+
+class QBER:
+    def __init__(self,
+                 threshold: float       = QBER_THRESHOLD,
+                 sample_fraction: float = QBER_SAMPLE_FRACTION):
+        self.threshold       = threshold
+        self.sample_fraction = sample_fraction
