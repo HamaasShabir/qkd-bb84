@@ -361,3 +361,49 @@ def _run_scenario(scenario_name: str, eve_active: bool,
         traceback.print_exc()
         session.fail(str(e))
         return session.final_report()
+
+
+def _print_session_report(report: dict, eve_stats: dict = None):
+    _header("Session Report")
+    table = Table(box=box.SIMPLE_HEAVY, show_header=True,
+                  header_style="bold white on dark_blue")
+    table.add_column("Field", style="cyan", width=22)
+    table.add_column("Value", width=40)
+
+    rows = [
+        ("Session ID",   report.get("session_id", "—")),
+        ("Outcome",      report.get("outcome", "—")),
+        ("Duration",     f"{report.get('duration_s', 0)}s"),
+        ("Qubits sent",  str(report.get("num_qubits", "—"))),
+    ]
+    if "sifting" in report:
+        s = report["sifting"]
+        rows += [
+            ("Sifted key length", str(s.get("sifted_length", "—"))),
+            ("Sifting efficiency", f"{s.get('efficiency_pct', '—')}%"),
+        ]
+    if "qber" in report:
+        q = report["qber"]
+        rows += [
+            ("QBER",          f"{q.get('qber_pct', '—')}%"),
+            ("Errors found",  str(q.get("errors_found", "—"))),
+            ("Sample size",   str(q.get("sample_size", "—"))),
+            ("Remaining key", str(q.get("remaining_length", "—")) + " bits"),
+        ]
+    if "key_length" in report:
+        rows.append(("AES key", f"{report['key_length']} bits"))
+    if "fingerprint" in report:
+        rows.append(("Key fingerprint", report["fingerprint"]))
+    if "abort_qber" in report:
+        rows.append(("Abort QBER", f"{report['abort_qber']}%"))
+    if eve_stats:
+        rows += [
+            ("Eve intercepted",    str(eve_stats["intercepted"])),
+            ("Eve wrong basis",    str(eve_stats["wrong_basis_guesses"])),
+            ("Eve info gain est.", f"{eve_stats['estimated_info_gain']}%"),
+        ]
+
+    for field, val in rows:
+        table.add_row(field, val)
+
+    console.print(table)
