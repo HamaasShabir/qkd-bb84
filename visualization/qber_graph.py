@@ -84,3 +84,8 @@ class QBERGraph:
             self.eve_scatter.set_offsets(
                 np.column_stack([ex, ey]) if ex else np.empty((0, 2))
             )
+
+    def finalise(self, aborted: bool):
+        color  = "#ff4444" if aborted else "#44ff88"
+        label  = "SESSION ABORTED — Eve Detected" if aborted else "SESSION SECURE — Key Confirmed"
+        self.ax.set_title(label, color=color, fontsize=11, fontweight="bold", pad=10)
