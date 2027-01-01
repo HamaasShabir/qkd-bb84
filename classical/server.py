@@ -40,3 +40,14 @@ async def session_start(session_id: str, fingerprint: str):
     _store["alice_fp"]   = fingerprint
     _store["bob_fp"]     = None
     return {"status": "started", "session_id": session_id}
+
+
+@app.post("/session/confirm")
+async def session_confirm(fingerprint: str):
+    _store["bob_fp"] = fingerprint
+    match = _store["alice_fp"] == _store["bob_fp"]
+    return {
+        "keys_match": match,
+        "alice_fp":   _store["alice_fp"],
+        "bob_fp":     _store["bob_fp"],
+    }
