@@ -46,3 +46,8 @@ class Bob:
 
     def announce_bases(self) -> np.ndarray:
         return self.bases.copy()
+
+    def get_sifted_key(self, match_indices: np.ndarray) -> np.ndarray:
+        if self.measurements is None:
+            raise RuntimeError("Bob has not measured yet.")
+        return self.measurements[match_indices]
