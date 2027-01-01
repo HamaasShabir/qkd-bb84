@@ -196,3 +196,16 @@ class EmbeddedDashboard:
                 ey = [running_qber[p] for p in valid]
                 self.eve_dots.set_offsets(np.column_stack([valid, ey]))
         self.canvas.draw_idle()
+
+    def update_status(self, **kw):
+        m = {"session_id":"Session ID","state":"State","duration":"Duration",
+             "qubits":"Qubits","sifted":"Sifted","qber":"QBER",
+             "eve_active":"Eve","outcome":"Outcome"}
+        col = {"KEY_CONFIRMED":GREEN,"ABORTED":RED,"TRANSMITTING":BLUE,
+               "SIFTING":BLUE,"QBER CHECK":ORANGE,"ACTIVE":RED,"INACTIVE":GREEN}
+        for k, v in kw.items():
+            f = m.get(k)
+            if f and f in self._st:
+                self._st[f].set_text(str(v))
+                self._st[f].set_color(col.get(str(v), WHITE))
+        self.canvas.draw_idle()
