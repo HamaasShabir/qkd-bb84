@@ -766,3 +766,26 @@ class QKDApp:
         t = threading.Thread(target=self._run_scenario_thread,
                              args=(scenario, msg), daemon=True)
         t.start()
+
+    def _run_scenario_thread(self, scenario, message):
+        scenarios = []
+        if scenario in ("a", "both"):
+            scenarios.append(("a", False))
+        if scenario in ("b", "both"):
+            scenarios.append(("b", True))
+
+        for sc, eve_active in scenarios:
+            if len(scenarios) > 1:
+                self._q.put(("log_header", f"── Scenario {'A' if not eve_active else 'B'} ──"))
+            runner = PipelineRunner(
+                out_q       = self._q,
+                num_qubits  = self.qubit_var.get(),
+                eve_active  = eve_active,
+                message     = message,
+                noise_floor = self.noise_var.get(),
+                eve_prob    = self.eve_prob_var.get()
+            )
+            runner.run()
+            time.sleep(0.3)  # brief pause between scenarios
+
+        self._q.put(("done", None))
