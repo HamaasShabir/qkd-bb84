@@ -67,3 +67,17 @@ All parameters are in `config.py`:
 
 ---
 
+## Project Structure
+
+```
+enhanced_qkd/
+├── core/           # Quantum layer: Alice, Bob, Eve, Channel, Sifting
+├── security/       # QBER, Distinguisher, Session management
+├── classical/      # AES-256 encryption, key derivation, FastAPI server
+├── visualization/  # Dashboard, QBER graph, pipeline tracker, math explainer
+├── main.py         # Orchestrator
+└── config.py       # All parameters
+```
+
+---
+
