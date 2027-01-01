@@ -158,3 +158,6 @@ class Dashboard:
                 ax.text(bar.get_width()+8, bar.get_y()+bar.get_height()/2,
                         str(val), va="center", ha="left", color=WHITE, fontsize=8)
         self.fig.canvas.draw_idle()
+
+    def update_pipeline(self, qubits=0, sifted=0, after_qber=0, aes_bits=256, msg_bytes=0):
+        self._draw_pipeline(qubits, sifted, after_qber, aes_bits, msg_bytes)
