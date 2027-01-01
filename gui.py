@@ -711,3 +711,10 @@ class QKDApp:
         self.log.tag_config("header",  foreground=GOLD)
         self.log.tag_config("dim",     foreground=GREY)
         self.log.tag_config("mono",    font=("Courier",7), foreground=GREY)
+
+    # ── Logging ───────────────────────────────────────────────────────────────
+    def _log(self, msg, tag=""):
+        self.log.config(state=tk.NORMAL)
+        self.log.insert(tk.END, msg+"\n", tag)
+        self.log.see(tk.END)
+        self.log.config(state=tk.DISABLED)
