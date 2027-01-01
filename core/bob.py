@@ -51,3 +51,9 @@ class Bob:
         if self.measurements is None:
             raise RuntimeError("Bob has not measured yet.")
         return self.measurements[match_indices]
+
+    def summary(self) -> dict:
+        return {
+            "num_qubits": self.num_qubits,
+            "measured":   len(self.measurements) if self.measurements is not None else 0,
+        }
