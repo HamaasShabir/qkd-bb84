@@ -734,3 +734,35 @@ class QKDApp:
         self.badge.config(text="● IDLE", fg=GREY)
         if self.dashboard:
             self.dashboard.reset()
+
+    def _on_run(self):
+        if self._running:
+            return
+        msg = self.msg_var.get().strip()
+        if not msg:
+            messagebox.showwarning("No message", "Please enter a message to encrypt.")
+            return
+
+        scenario = self.scenario_var.get()
+        self._log_clear()
+        self._log("═"*54,          "header")
+        self._log("  QKD BB84 Session Starting",          "header")
+        self._log("═"*54,          "header")
+        self._log(f"  Scenario  : {scenario.upper()}",    "dim")
+        self._log(f"  Qubits    : {self.qubit_var.get()}", "dim")
+        self._log(f"  Eve prob  : {self.eve_prob_var.get():.0%}", "dim")
+        self._log(f"  Noise     : {self.noise_var.get():.0%}", "dim")
+        self._log(f"  Message   : {msg}",                 "dim")
+        self._log("",)
+
+        if self.dashboard:
+            self.dashboard.reset()
+
+        self._running = True
+        self.run_btn.config(state=tk.DISABLED, bg=BORDER, fg=GREY)
+        self.badge.config(text="● RUNNING", fg=BLUE)
+
+        # Kick off — scenario "both" runs A then B sequentially
+        t = threading.Thread(target=self._run_scenario_thread,
+                             args=(scenario, msg), daemon=True)
+        t.start()
