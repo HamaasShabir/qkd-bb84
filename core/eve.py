@@ -18,3 +18,6 @@ class Eve:
         self.intercepted_indices = []
         self.eve_bits            = []   # Eve's measured bits
         self.eve_bases           = []   # Eve's chosen bases
+
+    def _random_basis(self) -> int:
+        return secrets.randbelow(2)
