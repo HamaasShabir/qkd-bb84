@@ -62,3 +62,8 @@ class Eve:
             self.num_wrong_basis += 1
 
         return self._resend(measured_bit, eve_basis)
+
+    def process_channel(self, circuits: list,
+                        alice_bases: np.ndarray) -> list:
+        return [self.intercept(qc, i, int(alice_bases[i]))
+                for i, qc in enumerate(circuits)]
