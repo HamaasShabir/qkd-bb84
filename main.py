@@ -36,3 +36,13 @@ from visualization.explainer  import run_explainer
 console = Console()
 
 BASE_URL = f"http://{SERVER_HOST}:{SERVER_PORT}"
+
+
+# =============================================================================
+# Pipeline helpers
+# =============================================================================
+
+def _header(title: str):
+    console.print()
+    console.print(Rule(f"[bold cyan]{title}[/bold cyan]", style="cyan"))
+    console.print()
