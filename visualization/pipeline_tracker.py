@@ -16,3 +16,10 @@ STAGES = [
 ]
 
 COLORS = ["#4488ff", "#44aaff", "#44ccff", "#ffd700", "#44ff88"]
+
+
+class PipelineTracker:
+    def __init__(self, ax: plt.Axes):
+        self.ax     = ax
+        self.values = [0, 0, 0, 0, 0]
+        self._setup()
