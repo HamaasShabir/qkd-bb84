@@ -15,3 +15,6 @@ class Bob:
         self.bases        = self._secure_random_bases()
         self.measurements = None
         self.simulator    = AerSimulator()
+
+    def _secure_random_bases(self) -> np.ndarray:
+        return np.array([secrets.randbelow(2) for _ in range(self.num_qubits)], dtype=int)
