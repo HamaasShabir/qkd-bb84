@@ -214,3 +214,13 @@ class EmbeddedDashboard:
                         after_qber=0, aes_bits=256, msg_bytes=0):
         self._draw_pipeline(qubits, sifted, after_qber, aes_bits, msg_bytes)
         self.canvas.draw_idle()
+
+    def update_eve(self, active, stats=None):
+        self._ev["Status"].set_text("ACTIVE" if active else "INACTIVE")
+        self._ev["Status"].set_color(RED if active else GREEN)
+        if stats:
+            self._ev["Intercepted"].set_text(str(stats.get("intercepted",0)))
+            self._ev["Wrong Basis"].set_text(str(stats.get("wrong_basis_guesses",0)))
+            self._ev["Wrong Basis %"].set_text(f"{stats.get('wrong_basis_pct',0):.1f}%")
+            self._ev["Est. Info Gain"].set_text(f"{stats.get('estimated_info_gain',0):.1f}%")
+        self.canvas.draw_idle()
