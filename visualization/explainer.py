@@ -62,3 +62,56 @@ def print_state_table():
             info["polarization"], f"{p0:.2f}", f"{p1:.2f}",
         )
     console.print(table)
+
+
+def print_measurement_example(alice_bits, alice_bases, bob_bases=None, n=5):
+    """
+    Show worked measurement examples for the first n qubits.
+    If bob_bases is None, random bases are generated for illustration.
+    """
+    console.print()
+    console.print(Panel.fit(
+        "[bold cyan]Worked Measurement Examples — First 5 Qubits[/bold cyan]\n"
+        "[dim]Matching basis → deterministic result. Mismatched basis → random result.[/dim]",
+        border_style="cyan"
+    ))
+
+    # Generate random bob_bases for illustration if not yet available
+    if bob_bases is None:
+        bob_bases = np.array([secrets.randbelow(2) for _ in range(len(alice_bits))])
+
+    basis_name = {0: "+  (Rectilinear)", 1: "×  (Diagonal)"}
+
+    table = Table(box=box.SIMPLE_HEAVY, show_header=True,
+                  header_style="bold white on dark_blue")
+    table.add_column("Qubit",         justify="center", width=6)
+    table.add_column("Alice bit",     justify="center", width=10)
+    table.add_column("Alice basis",   justify="center", width=16)
+    table.add_column("Alice state",   justify="center", width=10)
+    table.add_column("Bob basis",     justify="center", width=16)
+    table.add_column("Bases match?",  justify="center", width=12)
+    table.add_column("P(correct)",    justify="center", width=14)
+    table.add_column("Outcome",       justify="center", width=12)
+
+    for i in range(min(n, len(alice_bits))):
+        ab    = int(alice_bits[i])
+        abas  = int(alice_bases[i])
+        bbas  = int(bob_bases[i])
+        match = (abas == bbas)
+
+        state_info  = STATES[(ab, abas)]
+        p_correct   = "1.00 (certain)" if match else "0.50 (random)"
+        outcome_str = "[green]KEPT[/green]" if match else "[red]DISCARDED[/red]"
+        match_str   = "[green]YES[/green]"  if match else "[red]NO[/red]"
+
+        table.add_row(
+            str(i), str(ab), basis_name[abas], state_info["label"],
+            basis_name[bbas], match_str, p_correct, outcome_str,
+        )
+
+    console.print(table)
+    console.print(
+        "[dim]  Born Rule: P(outcome) = |⟨basis_vector | ψ⟩|²\n"
+        "  Same basis  → inner product = 1   → P = 1.00 (deterministic)\n"
+        "  Diff basis  → inner product = 1/√2 → P = 0.50 (random)[/dim]\n"
+    )
