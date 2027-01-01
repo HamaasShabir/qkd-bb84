@@ -31,3 +31,14 @@ class Eve:
         result = self.simulator.run(t, shots=SIMULATION_SHOTS).result()
         counts = result.get_counts()
         return int(max(counts, key=counts.get))
+
+    def _resend(self, bit: int, basis: int) -> QuantumCircuit:
+        qc = QuantumCircuit(1, 1)
+        if basis == RECTILINEAR:
+            if bit == 1:
+                qc.x(0)
+        else:
+            qc.h(0)
+            if bit == 1:
+                qc.z(0)
+        return qc
