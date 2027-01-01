@@ -182,3 +182,7 @@ class Dashboard:
             self._ev["Wrong Basis %"].set_text(f"{stats.get('wrong_basis_pct',0)}%")
             self._ev["Est. Info Gain"].set_text(f"{stats.get('estimated_info_gain',0)}%")
         self.fig.canvas.draw_idle()
+
+    def _init_chat(self):
+        _style(self.ax_chat, "End-to-End Encrypted Chat")
+        self.ax_chat.set_xticks([]); self.ax_chat.set_yticks([])
