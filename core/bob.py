@@ -43,3 +43,6 @@ class Bob:
                 progress_callback(i, np.array(results, dtype=int), total)
         self.measurements = np.array(results, dtype=int)
         return self.measurements
+
+    def announce_bases(self) -> np.ndarray:
+        return self.bases.copy()
