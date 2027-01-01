@@ -407,3 +407,35 @@ def _print_session_report(report: dict, eve_stats: dict = None):
         table.add_row(field, val)
 
     console.print(table)
+
+
+def _compare_scenarios(report_a: dict, report_b: dict):
+    _header("Scenario Comparison")
+    table = Table(box=box.ROUNDED, show_header=True,
+                  header_style="bold white on dark_blue")
+    table.add_column("Metric",     style="cyan",   width=22)
+    table.add_column("Scenario A\n(No Eve)", style="green",  width=25)
+    table.add_column("Scenario B\n(Eve Present)", style="red", width=25)
+
+    def get(r, key, sub=None):
+        if sub:
+            return str(r.get(sub, {}).get(key, "—"))
+        return str(r.get(key, "—"))
+
+    rows = [
+        ("Outcome",       get(report_a, "outcome"),       get(report_b, "outcome")),
+        ("Duration",      f"{get(report_a, 'duration_s')}s", f"{get(report_b, 'duration_s')}s"),
+        ("Sifted length", get(report_a, "sifted_length", "sifting"),
+                          get(report_b, "sifted_length", "sifting")),
+        ("QBER",          get(report_a, "qber_pct", "qber") + "%",
+                          get(report_b, "qber_pct", "qber") + "%"),
+        ("Errors found",  get(report_a, "errors_found", "qber"),
+                          get(report_b, "errors_found", "qber")),
+        ("Key generated", "YES ✓" if report_a.get("outcome") == "KEY_CONFIRMED" else "NO",
+                          "YES ✓" if report_b.get("outcome") == "KEY_CONFIRMED" else "NO ✗"),
+        ("Message sent",  "YES ✓" if report_a.get("outcome") == "KEY_CONFIRMED" else "NO",
+                          "YES ✓" if report_b.get("outcome") == "KEY_CONFIRMED" else "NO ✗"),
+    ]
+    for r in rows:
+        table.add_row(*r)
+    console.print(table)
