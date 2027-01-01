@@ -24,3 +24,32 @@ Requires Python 3.10+
 
 ---
 
+## How to Run
+
+**Both scenarios (default):**
+```bash
+python main.py
+```
+
+**Scenario A only (no Eve):**
+```bash
+python main.py --scenario a
+```
+
+**Scenario B only (Eve present):**
+```bash
+python main.py --scenario b
+```
+
+**Custom message:**
+```bash
+python main.py --message "YOUR SECRET MESSAGE HERE"
+```
+
+**Without the FastAPI server:**
+```bash
+python main.py --no-server
+```
+
+---
+
