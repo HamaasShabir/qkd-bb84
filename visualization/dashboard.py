@@ -186,3 +186,27 @@ class Dashboard:
     def _init_chat(self):
         _style(self.ax_chat, "End-to-End Encrypted Chat")
         self.ax_chat.set_xticks([]); self.ax_chat.set_yticks([])
+
+    def show_chat(self, plaintext, ciphertext_hex, decrypted, aborted=False):
+        ax = self.ax_chat
+        ax.cla()
+        _style(ax, "End-to-End Encrypted Chat")
+        ax.set_xticks([]); ax.set_yticks([])
+        if aborted:
+            ax.text(0.5, 0.5, "SESSION ABORTED — NO KEY AVAILABLE\nEavesdropper detected. No message was sent.",
+                    color=RED, fontsize=13, fontweight="bold", ha="center", va="center", transform=ax.transAxes)
+            self.fig.canvas.draw_idle()
+            return
+        ax.text(0.01, 0.88, "Alice sends:", color=GREY, fontsize=8, transform=ax.transAxes)
+        ax.text(0.16, 0.88, f'"{plaintext}"', color=GREEN, fontsize=9, fontweight="bold", transform=ax.transAxes)
+        ax.text(0.01, 0.64, "AES-256-CBC Ciphertext:", color=GREY, fontsize=8, transform=ax.transAxes)
+        ct = (ciphertext_hex[:90]+"...") if len(ciphertext_hex)>90 else ciphertext_hex
+        ax.text(0.01, 0.50, ct, color=ORANGE, fontsize=7, fontfamily="monospace", transform=ax.transAxes)
+        ax.annotate("", xy=(0.5, 0.27), xytext=(0.5, 0.37), xycoords="axes fraction",
+                    arrowprops=dict(arrowstyle="->", color=BLUE, lw=2))
+        ax.text(0.52, 0.31, "Transmitted over classical channel", color=GREY, fontsize=7, transform=ax.transAxes)
+        ax.text(0.01, 0.17, "Bob decrypts:", color=GREY, fontsize=8, transform=ax.transAxes)
+        ax.text(0.16, 0.17, f'"{decrypted}"', color=GREEN, fontsize=9, fontweight="bold", transform=ax.transAxes)
+        ax.text(0.01, 0.04, "HMAC verified  |  AES-256-CBC  |  QKD-derived key  |  Quantum-secure",
+                color=GREEN, fontsize=8, transform=ax.transAxes)
+        self.fig.canvas.draw_idle()
