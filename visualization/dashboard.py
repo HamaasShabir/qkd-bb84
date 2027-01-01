@@ -271,3 +271,27 @@ class Dashboard:
                     decrypted="—", hmac_ok=None):
         """Alias — maps to show_chat."""
         self.show_chat(plaintext, cipher_hex, decrypted, aborted=False)
+
+    def show_abort(self, qber_pct: float):
+        """Show abort message in the chat panel."""
+        self.show_chat("", "", "", aborted=True)
+        self.ax_chat.cla()
+        _style(self.ax_chat, "End-to-End Encrypted Chat")
+        self.ax_chat.set_xticks([]); self.ax_chat.set_yticks([])
+        self.ax_chat.text(
+            0.5, 0.55, "SESSION ABORTED",
+            color=RED, fontsize=16, fontweight="bold",
+            ha="center", va="center", transform=self.ax_chat.transAxes
+        )
+        self.ax_chat.text(
+            0.5, 0.38, f"QBER: {qber_pct:.1f}%  >  11% threshold",
+            color=ORANGE, fontsize=11,
+            ha="center", va="center", transform=self.ax_chat.transAxes
+        )
+        self.ax_chat.text(
+            0.5, 0.22,
+            "Eavesdropper detected — No key generated — No message sent",
+            color=RED, fontsize=9,
+            ha="center", va="center", transform=self.ax_chat.transAxes
+        )
+        self.fig.canvas.draw_idle()
