@@ -32,3 +32,46 @@ class QBER:
                  sample_fraction: float = QBER_SAMPLE_FRACTION):
         self.threshold       = threshold
         self.sample_fraction = sample_fraction
+
+    def calculate(self, alice_sifted: np.ndarray,
+                  bob_sifted: np.ndarray):
+        """
+        Sample a fraction of the sifted key, compute error rate, check threshold.
+        Returns (report_dict, remaining_indices) or raises SessionAbortException.
+        """
+        n = len(alice_sifted)
+        if n < MIN_SIFTED_KEY_BITS:
+            raise KeyTooShortException(n, MIN_SIFTED_KEY_BITS)
+
+        num_sample  = max(1, int(n * self.sample_fraction))
+        all_idx     = list(range(n))
+
+        # Secure Fisher-Yates shuffle
+        for i in range(len(all_idx) - 1, 0, -1):
+            j = secrets.randbelow(i + 1)
+            all_idx[i], all_idx[j] = all_idx[j], all_idx[i]
+
+        sample_idx    = np.array(all_idx[:num_sample])
+        remaining_idx = np.array(all_idx[num_sample:])
+
+        errors = int(np.sum(alice_sifted[sample_idx] != bob_sifted[sample_idx]))
+        qber   = errors / num_sample
+        passed = qber <= self.threshold
+
+        report = {
+            "qber":             round(qber, 4),
+            "qber_pct":         round(qber * 100, 2),
+            "errors_found":     errors,
+            "sample_size":      num_sample,
+            "sifted_length":    n,
+            "remaining_length": len(remaining_idx),
+            "threshold":        self.threshold,
+            "threshold_pct":    round(self.threshold * 100, 1),
+            "passed":           passed,
+            "verdict":          "SECURE" if passed else "EAVESDROPPER DETECTED",
+        }
+
+        if not passed:
+            raise SessionAbortException(qber, self.threshold)
+
+        return report, remaining_idx
