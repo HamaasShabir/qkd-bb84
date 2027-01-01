@@ -91,3 +91,26 @@ class Dashboard:
         self.qber_line, = ax.plot([], [], color=BLUE, lw=2, label="QBER", zorder=4)
         self.eve_dots   = ax.scatter([], [], color=ORANGE, s=15, zorder=5, alpha=0.8, label="Eve Error")
         ax.legend(loc="upper right", fontsize=7, facecolor=PANEL, edgecolor=BORDER, labelcolor=WHITE)
+
+    def update_qber(self, running_qber, eve_error_positions=None):
+        if len(running_qber) == 0:
+            return
+        x = np.arange(len(running_qber))
+        self.qber_line.set_data(x, running_qber)
+        self.ax_qber.set_xlim(0, max(10, len(running_qber)))
+        cur = running_qber[-1]
+        if cur > QBER_THRESHOLD:
+            self.qber_line.set_color(RED)
+            self.ax_qber.set_title("EAVESDROPPER DETECTED", color=RED, fontsize=10, fontweight="bold", pad=8)
+        elif cur > CHANNEL_NOISE_FLOOR + 0.02:
+            self.qber_line.set_color(ORANGE)
+            self.ax_qber.set_title("Live QBER — SUSPICIOUS", color=ORANGE, fontsize=10, fontweight="bold", pad=8)
+        else:
+            self.qber_line.set_color(GREEN)
+            self.ax_qber.set_title("Live QBER — SECURE", color=GREEN, fontsize=10, fontweight="bold", pad=8)
+        if eve_error_positions:
+            valid = [p for p in eve_error_positions if p < len(running_qber)]
+            if valid:
+                ey = [running_qber[p] for p in valid]
+                self.eve_dots.set_offsets(np.column_stack([valid, ey]))
+        self.fig.canvas.draw_idle()
