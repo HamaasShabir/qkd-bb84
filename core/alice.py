@@ -37,3 +37,7 @@ class Alice:
             if bit == 1:
                 qc.z(0)
         return qc
+
+    def _encode_all(self) -> list:
+        return [self._encode_single(int(b), int(ba))
+                for b, ba in zip(self.bits, self.bases)]
