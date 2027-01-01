@@ -19,3 +19,21 @@ class Alice:
 
     def _secure_bits(self, n: int) -> np.ndarray:
         return np.array([secrets.randbelow(2) for _ in range(n)], dtype=int)
+
+    def _encode_single(self, bit: int, basis: int) -> QuantumCircuit:
+        """
+        Encoding table:
+          bit=0, basis=RECTILINEAR → |0⟩  (no gates)
+          bit=1, basis=RECTILINEAR → |1⟩  (X gate)
+          bit=0, basis=DIAGONAL    → |+⟩  (H gate)
+          bit=1, basis=DIAGONAL    → |−⟩  (H then Z gate)
+        """
+        qc = QuantumCircuit(1, 1)
+        if basis == RECTILINEAR:
+            if bit == 1:
+                qc.x(0)
+        else:
+            qc.h(0)
+            if bit == 1:
+                qc.z(0)
+        return qc
