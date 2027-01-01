@@ -439,3 +439,82 @@ def _compare_scenarios(report_a: dict, report_b: dict):
     for r in rows:
         table.add_row(*r)
     console.print(table)
+
+
+# =============================================================================
+# Entry point
+# =============================================================================
+
+def main():
+    parser = argparse.ArgumentParser(description="Enhanced QKD BB84 Framework")
+    parser.add_argument("--scenario", choices=["a", "b", "both"],
+                        default="both", help="Which scenario to run")
+    parser.add_argument("--message", type=str,
+                        default="SECURE TRANSMISSION CONFIRMED",
+                        help="Message to encrypt in Scenario A")
+    parser.add_argument("--no-server", action="store_true",
+                        help="Skip starting the FastAPI server")
+    args = parser.parse_args()
+
+    # Banner
+    console.print()
+    console.print(Panel.fit(
+        "[bold cyan]Enhanced QKD BB84 Framework[/bold cyan]\n"
+        "[dim]Quantum-Secure Communication with Active Eavesdropper Detection[/dim]\n"
+        "[dim]RV College of Engineering — Dept. of ISE — 2024-25[/dim]",
+        border_style="cyan", box=box.DOUBLE
+    ))
+    console.print()
+
+    # Start server
+    if not args.no_server:
+        console.print("[dim]Starting classical channel server…[/dim]")
+        try:
+            start_server(SERVER_HOST, SERVER_PORT)
+            time.sleep(1.5)
+            console.print(f"[dim]Server running at http://{SERVER_HOST}:{SERVER_PORT}[/dim]")
+        except Exception as e:
+            console.print(f"[yellow]Server failed to start ({e}) — continuing without it.[/yellow]")
+
+    # Dashboard
+    console.print("[dim]Initialising dashboard…[/dim]")
+    dashboard = Dashboard()
+
+    report_a, report_b = None, None
+
+    try:
+        if args.scenario in ("a", "both"):
+            report_a = _run_scenario(
+                "SCENARIO A — Secure Channel (No Eavesdropper)",
+                eve_active=False,
+                message=args.message,
+                dashboard=dashboard
+            )
+            console.print("\n[dim]Pausing before Scenario B…[/dim]")
+            time.sleep(2)
+
+        if args.scenario in ("b", "both"):
+            report_b = _run_scenario(
+                "SCENARIO B — Compromised Channel (Eve Present)",
+                eve_active=True,
+                message=args.message,
+                dashboard=dashboard
+            )
+
+        if report_a and report_b:
+            _compare_scenarios(report_a, report_b)
+
+        console.print()
+        console.print(Panel.fit(
+            "[bold green]Both scenarios complete.[/bold green]\n"
+            "[dim]Dashboard is live — close the window to exit.[/dim]",
+            border_style="green"
+        ))
+        dashboard.keep_open()
+
+    except KeyboardInterrupt:
+        console.print("\n[yellow]Interrupted by user.[/yellow]")
+    finally:
+        if not args.no_server:
+            stop_server()
+        console.print("[dim]Done.[/dim]")
