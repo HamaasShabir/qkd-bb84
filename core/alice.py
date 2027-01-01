@@ -16,3 +16,6 @@ class Alice:
         self.bits       = self._secure_bits(num_qubits)
         self.bases      = self._secure_bits(num_qubits)
         self.circuits   = self._encode_all()
+
+    def _secure_bits(self, n: int) -> np.ndarray:
+        return np.array([secrets.randbelow(2) for _ in range(n)], dtype=int)
