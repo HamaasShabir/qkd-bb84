@@ -151,3 +151,17 @@ class EmbeddedDashboard:
                         bar.get_y()+bar.get_height()/2,
                         str(val), va="center", ha="left",
                         color=WHITE, fontsize=8)
+
+    def _init_eve(self):
+        ax = self.ax_eve
+        self._style(ax, "Eve Statistics")
+        ax.set_xticks([]); ax.set_yticks([])
+        self._ev = {}
+        fields = ["Status","Intercepted","Wrong Basis",
+                  "Wrong Basis %","Est. Info Gain"]
+        for i, f in enumerate(fields):
+            ax.text(0.04, 0.92-i*0.18, f+":", color=GREY, fontsize=7.5,
+                    transform=ax.transAxes, va="top")
+            self._ev[f] = ax.text(0.55, 0.92-i*0.18, "—", color=WHITE,
+                                   fontsize=7.5, fontweight="bold",
+                                   transform=ax.transAxes, va="top")
