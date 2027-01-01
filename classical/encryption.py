@@ -7,3 +7,7 @@ import hmac
 import hashlib
 from Crypto.Cipher import AES
 from Crypto.Util.Padding import pad, unpad
+
+BLOCK = 16
+IV_SZ = 16
+MAC_SZ = 32
