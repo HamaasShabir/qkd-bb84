@@ -17,3 +17,10 @@ class SessionAbortException(Exception):
             f"SESSION ABORTED — QBER {qber:.2%} exceeds threshold {threshold:.2%}. "
             "Eavesdropper detected."
         )
+
+
+class KeyTooShortException(Exception):
+    def __init__(self, length: int, minimum: int):
+        super().__init__(
+            f"Sifted key too short: {length} bits (minimum {minimum} required)."
+        )
