@@ -60,3 +60,8 @@ class Session:
             self.data["abort_qber_pct"] = round(qber * 100, 2)
         self.end_time = time.time()
         self._log(SessionState.ABORTED, reason)
+
+    def fail(self, error: str):
+        self.data["error"] = error
+        self.end_time = time.time()
+        self._log(SessionState.FAILED, error)
