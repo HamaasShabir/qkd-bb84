@@ -216,3 +216,7 @@ class Dashboard:
         label = "SESSION SECURE — Key Confirmed" if succeeded else "SESSION ABORTED — Eavesdropper Detected"
         self.ax_qber.set_title(label, color=color, fontsize=10, fontweight="bold", pad=8)
         self.fig.canvas.draw_idle()
+
+    def show(self):
+        plt.tight_layout(rect=[0, 0, 1, 0.96])
+        plt.show()
