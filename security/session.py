@@ -34,3 +34,7 @@ class Session:
             "timestamp": round(time.time() - self.start_time, 3),
             "note":      note,
         })
+
+    def set_transmitting(self, num_qubits: int):
+        self.data["num_qubits"] = num_qubits
+        self._log(SessionState.TRANSMITTING, f"{num_qubits} qubits")
