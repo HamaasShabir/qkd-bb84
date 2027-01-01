@@ -63,3 +63,13 @@ async def session_clear():
 # ── Server lifecycle ──────────────────────────────────────────────────────────
 
 _srv = None
+
+
+def start_server(host: str = "127.0.0.1", port: int = 8000):
+    global _srv
+    cfg  = uvicorn.Config(app, host=host, port=port,
+                          log_level="error", access_log=False)
+    _srv = uvicorn.Server(cfg)
+    t    = threading.Thread(target=_srv.run, daemon=True)
+    t.start()
+    import time; time.sleep(0.8)   # Give server time to bind
