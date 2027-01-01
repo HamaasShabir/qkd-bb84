@@ -83,3 +83,14 @@ class EmbeddedDashboard:
         if title:
             ax.set_title(title, color=WHITE, fontsize=9,
                          fontweight="bold", pad=6)
+
+    # ── Initialise all panels ─────────────────────────────────────────────────
+    def _init_all(self):
+        self._init_qber()
+        self._init_status()
+        self._init_pipeline()
+        self._init_eve()
+        self._init_chat()
+        self.fig.suptitle(
+            "Enhanced QKD BB84 — Live Security Monitor",
+            color=WHITE, fontsize=11, fontweight="bold", y=0.99)
