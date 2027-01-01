@@ -291,3 +291,6 @@ class PipelineRunner:
         self.message    = message
         self.noise_floor = noise_floor
         self.eve_prob   = eve_prob
+
+    def emit(self, event, data=None):
+        self.q.put((event, data))
