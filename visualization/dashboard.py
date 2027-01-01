@@ -73,3 +73,21 @@ class Dashboard:
         self.fig.suptitle(
             "Enhanced QKD BB84 Framework — Quantum-Secure Communication",
             color=WHITE, fontsize=13, fontweight="bold", y=0.98)
+
+    def _init_qber(self):
+        ax = self.ax_qber
+        _style(ax, "Live QBER Monitor")
+        ax.set_xlabel("Sifted Key Position", color=GREY, fontsize=8)
+        ax.set_ylabel("Error Rate", color=GREY, fontsize=8)
+        ax.set_ylim(0, 0.45)
+        ax.set_xlim(0, 10)
+        ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda y, _: f"{y:.0%}"))
+        ax.axhline(QBER_THRESHOLD, color=RED, ls="--", lw=1.5,
+                   label=f"Abort Threshold ({QBER_THRESHOLD:.0%})", zorder=3)
+        ax.axhline(CHANNEL_NOISE_FLOOR, color=GREEN, ls=":", lw=1.0,
+                   label=f"Noise Floor ({CHANNEL_NOISE_FLOOR:.0%})", zorder=3)
+        ax.axhspan(0, CHANNEL_NOISE_FLOOR + 0.02, alpha=0.07, color=GREEN)
+        ax.axhspan(QBER_THRESHOLD, 0.45, alpha=0.07, color=RED)
+        self.qber_line, = ax.plot([], [], color=BLUE, lw=2, label="QBER", zorder=4)
+        self.eve_dots   = ax.scatter([], [], color=ORANGE, s=15, zorder=5, alpha=0.8, label="Eve Error")
+        ax.legend(loc="upper right", fontsize=7, facecolor=PANEL, edgecolor=BORDER, labelcolor=WHITE)
