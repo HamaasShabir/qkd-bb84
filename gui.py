@@ -789,3 +789,13 @@ class QKDApp:
             time.sleep(0.3)  # brief pause between scenarios
 
         self._q.put(("done", None))
+
+    # ── Event poll ────────────────────────────────────────────────────────────
+    def _poll(self):
+        try:
+            while True:
+                event, data = self._q.get_nowait()
+                self._handle(event, data)
+        except queue.Empty:
+            pass
+        self.root.after(50, self._poll)
