@@ -266,3 +266,8 @@ class Dashboard:
             "wrong_basis_pct":      round(wrong_basis / max(intercepted,1) * 100, 1),
             "estimated_info_gain":  info_gain,
         })
+
+    def update_chat(self, plaintext="—", cipher_hex="—",
+                    decrypted="—", hmac_ok=None):
+        """Alias — maps to show_chat."""
+        self.show_chat(plaintext, cipher_hex, decrypted, aborted=False)
