@@ -509,3 +509,23 @@ class PipelineRunner:
             requests.delete(f"{BASE_URL}/session/clear", timeout=1)
         except Exception:
             pass
+
+
+# =============================================================================
+# Main GUI Application
+# =============================================================================
+class QKDApp:
+    def __init__(self, root: tk.Tk):
+        self.root = root
+        root.title("Enhanced QKD BB84 Framework")
+        root.configure(bg=BG)
+        root.geometry("1400x900")
+        root.minsize(1100, 720)
+
+        self._q      = queue.Queue()
+        self._running = False
+        self.dashboard = None
+
+        self._build_ui()
+        self._start_server()
+        self._poll()
