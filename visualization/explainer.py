@@ -115,3 +115,11 @@ def print_measurement_example(alice_bits, alice_bases, bob_bases=None, n=5):
         "  Same basis  → inner product = 1   → P = 1.00 (deterministic)\n"
         "  Diff basis  → inner product = 1/√2 → P = 0.50 (random)[/dim]\n"
     )
+
+
+def run_explainer(alice_bits=None, alice_bases=None, bob_bases=None):
+    """Run the full mathematical explainer."""
+    print_state_table()
+    if alice_bits is not None and alice_bases is not None:
+        # bob_bases may be None — print_measurement_example handles that
+        print_measurement_example(alice_bits, alice_bases, bob_bases)
