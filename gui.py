@@ -51,3 +51,25 @@ GREY    = "#8b949e"
 DARK2   = "#21262d"
 
 BASE_URL = f"http://{SERVER_HOST}:{SERVER_PORT}"
+
+
+# =============================================================================
+# Embedded Matplotlib dashboard (lives inside the Tk window)
+# =============================================================================
+class EmbeddedDashboard:
+    def __init__(self, parent_frame):
+        self.fig = Figure(figsize=(14, 7), facecolor=BG, dpi=96)
+        gs = gridspec.GridSpec(3, 3, figure=self.fig,
+                               hspace=0.55, wspace=0.38,
+                               left=0.06, right=0.97,
+                               top=0.93, bottom=0.07)
+        self.ax_qber     = self.fig.add_subplot(gs[0, :2])
+        self.ax_status   = self.fig.add_subplot(gs[0, 2])
+        self.ax_pipeline = self.fig.add_subplot(gs[1, :2])
+        self.ax_eve      = self.fig.add_subplot(gs[1, 2])
+        self.ax_chat     = self.fig.add_subplot(gs[2, :])
+
+        self.canvas = FigureCanvasTkAgg(self.fig, master=parent_frame)
+        self.canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
+
+        self._init_all()
