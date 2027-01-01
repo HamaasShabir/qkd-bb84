@@ -48,3 +48,12 @@ class Encryption:
 
     def ciphertext_hex(self, payload: bytes) -> str:
         return payload[IV_SZ:-MAC_SZ].hex().upper()
+
+    def payload_info(self, payload: bytes) -> dict:
+        return {
+            "total_bytes":      len(payload),
+            "iv_hex":           payload[:IV_SZ].hex().upper(),
+            "ciphertext_bytes": len(payload) - IV_SZ - MAC_SZ,
+            "ciphertext_hex":   self.ciphertext_hex(payload),
+            "hmac_hex":         payload[-MAC_SZ:].hex().upper(),
+        }
