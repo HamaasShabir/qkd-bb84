@@ -36,3 +36,38 @@ class PipelineTracker:
         ax.barh(STAGES, [0]*5, color=COLORS, edgecolor="#222222",
                 height=0.5)
         ax.set_xlim(0, 1100)
+
+    def update(self, qubits: int = 0, sifted: int = 0,
+               after_qber: int = 0, aes_bits: int = 256,
+               msg_bytes: int = 0):
+        self.values = [qubits, sifted, after_qber, aes_bits, msg_bytes]
+        ax = self.ax
+        ax.cla()
+        self._setup()
+
+        bars = ax.barh(STAGES, self.values, color=COLORS,
+                       edgecolor="#222222", height=0.5)
+        ax.set_xlim(0, max(1100, max(self.values) * 1.1))
+
+        for bar, val in zip(bars, self.values):
+            if val > 0:
+                ax.text(
+                    bar.get_width() + 10,
+                    bar.get_y() + bar.get_height() / 2,
+                    str(val),
+                    va="center", ha="left",
+                    color="white", fontsize=8
+                )
+
+        # Draw reduction arrows / percentages between bars
+        for i in range(len(self.values) - 1):
+            a, b = self.values[i], self.values[i+1]
+            if a > 0 and b > 0:
+                pct = round(b / a * 100, 1)
+                ax.annotate(
+                    f"→ {pct}%",
+                    xy=(0, i + 0.75),
+                    xycoords=("axes fraction", "data"),
+                    color="#888888", fontsize=7,
+                    ha="left"
+                )
