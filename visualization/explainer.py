@@ -33,3 +33,32 @@ def _measurement_probs(state_vec: np.ndarray, basis: int) -> tuple:
     basis_vecs = RECTILINEAR_BASIS if basis == 0 else DIAGONAL_BASIS
     probs = [abs(np.dot(bv.conj(), state_vec))**2 for bv in basis_vecs]
     return tuple(round(p, 4) for p in probs)
+
+
+def print_state_table():
+    console.print()
+    console.print(Panel.fit(
+        "[bold cyan]BB84 Qubit State Vector Reference[/bold cyan]\n"
+        "[dim]|ψ⟩ = α|0⟩ + β|1⟩   —   P(outcome) = |⟨basis | ψ⟩|²  (Born rule)[/dim]",
+        border_style="cyan"
+    ))
+
+    table = Table(box=box.ROUNDED, show_header=True,
+                  header_style="bold white on dark_blue")
+    table.add_column("Bit",             justify="center", style="yellow", width=5)
+    table.add_column("Basis",           justify="center",                 width=14)
+    table.add_column("State",           justify="center", style="green",  width=6)
+    table.add_column("Vector [α, β]",   justify="center",                 width=22)
+    table.add_column("Polarization",    justify="left",                   width=22)
+    table.add_column("P(0) in + basis", justify="center",                 width=16)
+    table.add_column("P(1) in + basis", justify="center",                 width=16)
+
+    for (bit, basis), info in STATES.items():
+        vec    = info["vector"]
+        p0, p1 = _measurement_probs(vec, 0)
+        table.add_row(
+            str(bit), info["basis"], info["label"],
+            f"[{vec[0].real:.4f}, {vec[1].real:.4f}]",
+            info["polarization"], f"{p0:.2f}", f"{p1:.2f}",
+        )
+    console.print(table)
