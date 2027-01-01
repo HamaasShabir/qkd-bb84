@@ -46,3 +46,10 @@ class Session:
     def set_qber_check(self, report: dict):
         self.data["qber"] = report
         self._log(SessionState.QBER_CHECK, f"QBER={report['qber_pct']}%")
+
+    def set_key_confirmed(self, key_length: int, fingerprint: str):
+        self.data["key_length"]  = key_length
+        self.data["fingerprint"] = fingerprint
+        self.end_time = time.time()
+        self._log(SessionState.KEY_CONFIRMED,
+                  f"key={key_length}b fp={fingerprint}")
