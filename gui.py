@@ -799,3 +799,99 @@ class QKDApp:
         except queue.Empty:
             pass
         self.root.after(50, self._poll)
+
+    def _handle(self, event, data):
+        d = self.dashboard
+        if event == "log_header":
+            self._log("", )
+            self._log("═"*54, "header")
+            self._log(f"  {data}", "header")
+            self._log("═"*54, "header")
+
+        elif event == "session_id":
+            self._log(f"  Session: {data}", "dim")
+
+        elif event == "step":
+            num, msg = data
+            tag = "ok" if "SECURE" in msg or "✓" in msg or "complete" in msg.lower() else \
+                  "warn" if "SUSPICIOUS" in msg or "partial" in msg.lower() else \
+                  "error" if "ABORT" in msg or "✗" in msg else "step"
+            self._log(f"  [{num}] {msg}", tag)
+
+        elif event == "progress":
+            i, total = data
+            pct = int(i / total * 100) if total else 0
+            self.progress["value"] = pct
+            self.progress_label.config(text=f"Measuring qubits… {i}/{total}")
+
+        elif event == "qber_update":
+            rq, ee = data
+            d.update_qber(rq, ee)
+
+        elif event == "status":
+            d.update_status(**data)
+
+        elif event == "pipeline":
+            d.update_pipeline(**data)
+
+        elif event == "qubit_sample":
+            alice_bits, alice_bases, bob_bases, bob_meas = data
+            d.dashboard.update_qubit_sample(
+                alice_bits, alice_bases, bob_bases, bob_meas) \
+                if hasattr(d, 'dashboard') else None
+
+        elif event == "eve_stats":
+            active, stats = data
+            d.update_eve(active, stats)
+
+        elif event == "aborted":
+            self._log("", )
+            self._log("  ⚠  SESSION ABORTED", "error")
+            if data.get("qber") is not None:
+                self._log(f"     QBER: {data['qber']:.2%}  >  threshold {data['threshold']:.2%}", "error")
+            if data.get("message"):
+                self._log(f"     {data['message']}", "error")
+            self._log(f"     {data['distinguisher']['description']}", "warn")
+            if data.get("eve_stats"):
+                es = data["eve_stats"]
+                self._log(f"     Eve intercepted {es['intercepted']} qubits", "warn")
+                self._log(f"     Wrong basis {es['wrong_basis_pct']}% of the time", "warn")
+            self._log("     No key generated — No message sent", "error")
+            d.show_chat("","", aborted=True)
+            d.finalise(succeeded=False)
+            d.update_status(state="ABORTED", outcome="ABORTED")
+            self.badge.config(text="⚠ ABORTED", fg=RED)
+            self.progress["value"] = 100
+            self.progress_label.config(text="Session aborted")
+
+        elif event == "success":
+            self._log("", )
+            self._log("  ✓  SESSION SECURE", "ok")
+            self._log(f"     QBER:        {data['qber']['qber_pct']}%", "ok")
+            self._log(f"     Fingerprint: {data['fingerprint']}", "ok")
+            self._log(f"     Plaintext:   \"{data['plaintext']}\"", "ok")
+            self._log(f"     Ciphertext:  {data['cipher_hex'][:40]}…", "mono")
+            self._log(f"     Decrypted:   \"{data['decrypted']}\"", "ok")
+            self._log(f"     HMAC:        {'✓ VERIFIED' if data['hmac_ok'] else '✗ FAILED'}",
+                      "ok" if data["hmac_ok"] else "error")
+            d.show_chat(data["plaintext"], data["cipher_hex"], data["decrypted"])
+            d.finalise(succeeded=True)
+            d.update_status(state="KEY CONFIRMED", outcome="KEY_CONFIRMED")
+            if data.get("eve_stats"):
+                d.update_eve(True, data["eve_stats"])
+            self.badge.config(text="✓ SECURE", fg=GREEN)
+            self.progress["value"] = 100
+            self.progress_label.config(text="Session complete — key confirmed")
+
+        elif event == "error":
+            self._log("", )
+            self._log("  ✗  UNEXPECTED ERROR", "error")
+            for line in str(data).splitlines():
+                self._log("     "+line, "error")
+            self.badge.config(text="✗ ERROR", fg=RED)
+
+        elif event == "done":
+            self._running = False
+            self.run_btn.config(state=tk.NORMAL, bg=BLUE, fg=BG)
+            if self.badge.cget("text") == "● RUNNING":
+                self.badge.config(text="● DONE", fg=GREEN)
