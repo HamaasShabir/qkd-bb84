@@ -42,3 +42,7 @@ class Session:
     def set_sifting(self, stats: dict):
         self.data["sifting"] = stats
         self._log(SessionState.SIFTING, f"sifted={stats['sifted_length']}")
+
+    def set_qber_check(self, report: dict):
+        self.data["qber"] = report
+        self._log(SessionState.QBER_CHECK, f"QBER={report['qber_pct']}%")
