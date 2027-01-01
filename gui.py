@@ -723,3 +723,14 @@ class QKDApp:
         self.log.config(state=tk.NORMAL)
         self.log.delete("1.0", tk.END)
         self.log.config(state=tk.DISABLED)
+
+    # ── Buttons ───────────────────────────────────────────────────────────────
+    def _on_reset(self):
+        if self._running:
+            return
+        self._log_clear()
+        self.progress["value"] = 0
+        self.progress_label.config(text="Ready")
+        self.badge.config(text="● IDLE", fg=GREY)
+        if self.dashboard:
+            self.dashboard.reset()
