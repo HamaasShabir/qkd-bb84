@@ -281,3 +281,13 @@ class PipelineRunner:
     Runs the QKD pipeline in a background thread.
     Pushes (event_type, data) tuples into `out_q` for the GUI to consume.
     """
+    def __init__(self, out_q: queue.Queue,
+                 num_qubits: int, eve_active: bool,
+                 message: str, noise_floor: float,
+                 eve_prob: float):
+        self.q          = out_q
+        self.num_qubits = num_qubits
+        self.eve_active = eve_active
+        self.message    = message
+        self.noise_floor = noise_floor
+        self.eve_prob   = eve_prob
