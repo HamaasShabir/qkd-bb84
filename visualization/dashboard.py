@@ -220,3 +220,8 @@ class Dashboard:
     def show(self):
         plt.tight_layout(rect=[0, 0, 1, 0.96])
         plt.show()
+
+    def keep_open(self):
+        """Block until the user closes the dashboard window."""
+        plt.ioff()
+        plt.show(block=True)
