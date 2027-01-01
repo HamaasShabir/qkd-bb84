@@ -41,3 +41,6 @@ class Alice:
     def _encode_all(self) -> list:
         return [self._encode_single(int(b), int(ba))
                 for b, ba in zip(self.bits, self.bases)]
+
+    def get_circuits(self) -> list:
+        return self.circuits
