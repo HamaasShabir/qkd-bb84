@@ -75,3 +75,14 @@ class QBER:
             raise SessionAbortException(qber, self.threshold)
 
         return report, remaining_idx
+
+    @staticmethod
+    def running_qber(alice_bits: np.ndarray,
+                     bob_bits: np.ndarray) -> np.ndarray:
+        """Running QBER array for live graph plotting."""
+        if len(alice_bits) == 0:
+            return np.array([])
+        errors     = (alice_bits != bob_bits).astype(float)
+        cumulative = np.cumsum(errors)
+        positions  = np.arange(1, len(errors) + 1)
+        return cumulative / positions
