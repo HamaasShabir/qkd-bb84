@@ -44,3 +44,7 @@ class Alice:
 
     def get_circuits(self) -> list:
         return self.circuits
+
+    def announce_bases(self) -> np.ndarray:
+        """Public — bases only, never bits."""
+        return self.bases.copy()
