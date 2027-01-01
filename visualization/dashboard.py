@@ -210,3 +210,9 @@ class Dashboard:
         ax.text(0.01, 0.04, "HMAC verified  |  AES-256-CBC  |  QKD-derived key  |  Quantum-secure",
                 color=GREEN, fontsize=8, transform=ax.transAxes)
         self.fig.canvas.draw_idle()
+
+    def finalise(self, succeeded):
+        color = GREEN if succeeded else RED
+        label = "SESSION SECURE — Key Confirmed" if succeeded else "SESSION ABORTED — Eavesdropper Detected"
+        self.ax_qber.set_title(label, color=color, fontsize=10, fontweight="bold", pad=8)
+        self.fig.canvas.draw_idle()
