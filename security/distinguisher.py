@@ -66,3 +66,18 @@ class Distinguisher:
             "sample_size":      sample_size,
             "description":      description,
         }
+
+    def _confidence(self, qber: float, n: int) -> float:
+        if n <= 0 or not (0 < qber < 1):
+            return 1.0 if n > 0 else 0.0
+        se   = math.sqrt(qber * (1 - qber) / n)
+        if se == 0:
+            return 1.0
+        safe_limit = self.noise_floor + self.margin
+        if qber <= safe_limit:
+            z = (safe_limit - qber) / se
+        elif qber >= self.threshold:
+            z = (qber - self.threshold) / se
+        else:
+            z = min(qber - safe_limit, self.threshold - qber) / se
+        return min(0.999, max(0.0, math.erf(z / math.sqrt(2))))
