@@ -26,3 +26,18 @@ class QuantumChannel:
             self.noise_events += 1
             return qc_n
         return qc
+
+    def transmit(self, circuits: list, alice_bases: np.ndarray) -> list:
+        """
+        Transmit qubit stream from Alice to Bob.
+        Order: Eve intercept → channel noise → Bob receives.
+        """
+        self.noise_events = 0
+        transmitted = []
+        for i, qc in enumerate(circuits):
+            current = qc
+            if self.eve is not None:
+                current = self.eve.intercept(current, i, int(alice_bases[i]))
+            current = self._apply_noise(current)
+            transmitted.append(current)
+        return transmitted
