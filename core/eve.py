@@ -67,3 +67,13 @@ class Eve:
                         alice_bases: np.ndarray) -> list:
         return [self.intercept(qc, i, int(alice_bases[i]))
                 for i, qc in enumerate(circuits)]
+
+    def statistics(self) -> dict:
+        n     = max(self.num_intercepted, 1)
+        wrong = self.num_wrong_basis
+        return {
+            "intercepted":          self.num_intercepted,
+            "wrong_basis_guesses":  wrong,
+            "wrong_basis_pct":      round(wrong / n * 100, 1),
+            "estimated_info_gain":  round((n - wrong) / n * 100, 1),
+        }
