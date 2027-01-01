@@ -42,3 +42,23 @@ class Eve:
             if bit == 1:
                 qc.z(0)
         return qc
+
+    def intercept(self, circuit: QuantumCircuit, index: int,
+                  alice_basis: int = None) -> QuantumCircuit:
+        """Intercept one qubit. Returns original or Eve's replacement."""
+        if secrets.randbelow(10000) / 10000.0 > self.intercept_prob:
+            return circuit   # Pass through unchanged
+
+        self.num_intercepted += 1
+        self.intercepted_indices.append(index)
+
+        eve_basis    = self._random_basis()
+        measured_bit = self._measure(circuit, eve_basis)
+
+        self.eve_bases.append(eve_basis)
+        self.eve_bits.append(measured_bit)
+
+        if alice_basis is not None and eve_basis != alice_basis:
+            self.num_wrong_basis += 1
+
+        return self._resend(measured_bit, eve_basis)
