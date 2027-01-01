@@ -172,3 +172,13 @@ class Dashboard:
             ax.text(0.04, 0.90-i*0.17, f+":", color=GREY, fontsize=8, transform=ax.transAxes, va="top")
             self._ev[f] = ax.text(0.55, 0.90-i*0.17, "—", color=WHITE, fontsize=8,
                                    fontweight="bold", transform=ax.transAxes, va="top")
+
+    def update_eve_stats(self, active, stats=None):
+        self._ev["Status"].set_text("ACTIVE" if active else "INACTIVE")
+        self._ev["Status"].set_color(RED if active else GREEN)
+        if stats:
+            self._ev["Intercepted"].set_text(str(stats.get("intercepted",0)))
+            self._ev["Wrong Basis"].set_text(str(stats.get("wrong_basis_guesses",0)))
+            self._ev["Wrong Basis %"].set_text(f"{stats.get('wrong_basis_pct',0)}%")
+            self._ev["Est. Info Gain"].set_text(f"{stats.get('estimated_info_gain',0)}%")
+        self.fig.canvas.draw_idle()
