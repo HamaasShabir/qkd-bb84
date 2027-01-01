@@ -15,3 +15,14 @@ class SessionState(Enum):
     KEY_CONFIRMED = "KEY_CONFIRMED"
     ABORTED       = "ABORTED"
     FAILED        = "FAILED"
+
+
+class Session:
+    def __init__(self):
+        self.session_id  = secrets.token_hex(8).upper()
+        self.state       = SessionState.INITIATED
+        self.start_time  = time.time()
+        self.end_time    = None
+        self.history     = []
+        self.data        = {}
+        self._log(SessionState.INITIATED)
