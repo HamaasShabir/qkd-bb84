@@ -68,3 +68,6 @@ class Session:
 
     def duration(self) -> float:
         return round((self.end_time or time.time()) - self.start_time, 2)
+
+    def succeeded(self) -> bool:
+        return self.state == SessionState.KEY_CONFIRMED
