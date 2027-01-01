@@ -32,3 +32,11 @@ async def download():
         raise HTTPException(404, "No message stored.")
     return Response(content=_store["message"],
                     media_type="application/octet-stream")
+
+
+@app.post("/session/start")
+async def session_start(session_id: str, fingerprint: str):
+    _store["session_id"] = session_id
+    _store["alice_fp"]   = fingerprint
+    _store["bob_fp"]     = None
+    return {"status": "started", "session_id": session_id}
