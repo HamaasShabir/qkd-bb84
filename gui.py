@@ -256,3 +256,11 @@ class EmbeddedDashboard:
                 "HMAC-SHA256 verified  ·  AES-256-CBC  ·  QKD-derived key  ·  Quantum-secure ✓",
                 color=GREEN, fontsize=8, transform=ax.transAxes)
         self.canvas.draw_idle()
+
+    def finalise(self, succeeded):
+        color = GREEN if succeeded else RED
+        label = ("SESSION SECURE — Key Confirmed ✓"
+                 if succeeded else "SESSION ABORTED — Eavesdropper Detected ⚠")
+        self.ax_qber.set_title(label, color=color, fontsize=9,
+                               fontweight="bold", pad=6)
+        self.canvas.draw_idle()
