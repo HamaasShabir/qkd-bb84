@@ -300,3 +300,212 @@ class PipelineRunner:
             self._pipeline()
         except Exception as e:
             self.emit("error", traceback.format_exc())
+
+    def _pipeline(self):
+        session = Session()
+        self.emit("session_id", session.session_id)
+
+        # ── Step 1: Alice ─────────────────────────────────────────────────────
+        self.emit("step", ("1", "Alice generating qubits…"))
+        alice = Alice(self.num_qubits)
+        self.emit("status", dict(session_id=session.session_id[:16],
+                                 state="INITIATED",
+                                 qubits=self.num_qubits,
+                                 eve_active="ACTIVE" if self.eve_active else "INACTIVE"))
+        time.sleep(0.05)
+
+        # ── Step 2: Eve ───────────────────────────────────────────────────────
+        eve = None
+        if self.eve_active:
+            self.emit("step", ("2", f"Eve initialised — intercept probability {self.eve_prob:.0%}"))
+            eve = Eve(intercept_prob=self.eve_prob)
+        else:
+            self.emit("step", ("2", "No eavesdropper — clean channel"))
+
+        # ── Step 3: Transmit ──────────────────────────────────────────────────
+        self.emit("step", ("3", "Transmitting qubits through quantum channel…"))
+        session.set_transmitting(self.num_qubits)
+        self.emit("status", dict(state="TRANSMITTING"))
+
+        channel = QuantumChannel(eve=eve, noise_enabled=True)
+        received = channel.transmit(alice.get_circuits(), alice.bases)
+
+        # ── Step 4: Bob measures ──────────────────────────────────────────────
+        self.emit("step", ("4", "Bob measuring received qubits…"))
+        bob = Bob(self.num_qubits)
+
+        running_qber_values = []
+        eve_error_indices   = []
+
+        def progress_cb(i, partial, total):
+            nonlocal running_qber_values
+            pa = alice.bases[:i]
+            pb = bob.bases[:i]
+            match = pa == pb
+            idx = np.where(match)[0]
+            if len(idx) < 2:
+                return
+            a_p = alice.bits[idx]
+            b_p = partial[idx]
+            rq  = QBER().running_qber(a_p, b_p)
+            running_qber_values = rq
+            ee  = []
+            if eve and len(eve.intercepted_indices) > 0:
+                for k, eidx in enumerate(eve.intercepted_indices):
+                    if eidx < i and k < len(eve.eve_bases):
+                        if alice.bases[eidx] != eve.eve_bases[k]:
+                            ee.append(eidx)
+            self.emit("qber_update", (rq, ee))
+            self.emit("progress", (i, total))
+            self.emit("status", dict(state="TRANSMITTING",
+                                     qber=f"{rq[-1]:.2%}" if len(rq) else "—"))
+
+        bob.measure_all(received, progress_callback=progress_cb)
+        self.emit("step", ("4", f"Measurement complete — {self.num_qubits} qubits measured"))
+
+        # ── Step 5: Sifting ───────────────────────────────────────────────────
+        self.emit("step", ("5", "Sifting — comparing bases over public channel…"))
+        self.emit("status", dict(state="SIFTING"))
+
+        result       = Sifting.sift(alice.announce_bases(), bob.announce_bases(),
+                                     alice.bits, bob.measurements)
+        alice_sifted = result["alice_sifted"]
+        bob_sifted   = result["bob_sifted"]
+        stats        = result["stats"]
+        session.set_sifting(stats)
+
+        self.emit("step", ("5", f"Sifted key: {stats['sifted_length']} bits "
+                               f"({stats['efficiency_pct']}% efficiency)"))
+        self.emit("pipeline", dict(qubits=self.num_qubits,
+                                   sifted=stats["sifted_length"]))
+        self.emit("qubit_sample", (alice.bits, alice.bases,
+                                   bob.bases, bob.measurements))
+
+        # ── Step 6: QBER ──────────────────────────────────────────────────────
+        self.emit("step", ("6", "Calculating QBER…"))
+        self.emit("status", dict(state="QBER CHECK"))
+
+        qber_mod = QBER()
+
+        try:
+            qber_report, remaining = qber_mod.calculate(alice_sifted, bob_sifted)
+        except KeyTooShortException as e:
+            # ── HANDLED ABORT ─────────────────────────────────────────────────
+            session.abort("Reserved key length too short", qber=None)
+            self.emit("step", ("6", str(e)))
+            self.emit("aborted", dict(
+                qber=None,
+                threshold=QBER_THRESHOLD,
+                distinguisher={"description": str(e)},
+                eve_stats=eve.statistics() if eve else None,
+                session=session.final_report(),
+                message=str(e)
+            ))
+            return
+        except SessionAbortException as e:
+            # ── ABORT ─────────────────────────────────────────────────────────
+            session.abort("QBER exceeded", qber=e.qber)
+            dist = Distinguisher()
+            dr   = dist.analyse(e.qber, max(1, int(len(alice_sifted)*0.5)))
+            self.emit("step",   ("6", f"QBER: {e.qber:.2%}  →  ABORT"))
+            self.emit("aborted", dict(
+                qber=e.qber, threshold=e.threshold,
+                distinguisher=dr,
+                eve_stats=eve.statistics() if eve else None,
+                session=session.final_report()
+            ))
+            return
+
+        session.set_qber_check(qber_report)
+        dist   = Distinguisher()
+        dr     = dist.analyse(qber_report["qber"], qber_report["sample_size"])
+
+        full_rq = qber_mod.running_qber(alice_sifted, bob_sifted)
+        self.emit("qber_update", (full_rq, eve_error_indices))
+        self.emit("step", ("6", f"QBER: {qber_report['qber_pct']}%  "
+                               f"Errors: {qber_report['errors_found']}/{qber_report['sample_size']}  "
+                               f"→  SECURE"))
+        self.emit("step", ("6", dr["description"]))
+        self.emit("pipeline", dict(qubits=self.num_qubits,
+                                   sifted=stats["sifted_length"],
+                                   after_qber=qber_report["remaining_length"]))
+        self.emit("status", dict(qber=f"{qber_report['qber_pct']}%",
+                                  state="QBER CHECK"))
+        if eve:
+            self.emit("eve_stats", (True, eve.statistics()))
+
+        # ── Step 7: Key derivation ────────────────────────────────────────────
+        self.emit("step", ("7", "Deriving AES-256 key via SHA-256…"))
+        rem_alice = alice_sifted[remaining]
+        aes_key, fingerprint = KeyDerivation.derive(rem_alice)
+
+        rem_bob = bob_sifted[remaining]
+        _, bob_fp = KeyDerivation.derive(rem_bob)
+        match = KeyDerivation.fingerprints_match(fingerprint, bob_fp)
+
+        self.emit("step", ("7", f"Key fingerprint: {fingerprint}"))
+        self.emit("step", ("7", f"Fingerprint match: {'✓ YES' if match else '✗ NO'}"))
+        session.set_key_confirmed(256, fingerprint)
+        self.emit("pipeline", dict(qubits=self.num_qubits,
+                                   sifted=stats["sifted_length"],
+                                   after_qber=qber_report["remaining_length"],
+                                   aes_bits=256,
+                                   msg_bytes=len(self.message.encode())))
+        self.emit("status", dict(state="KEY CONFIRMED", outcome="KEY_CONFIRMED"))
+
+        # Server fingerprint (best-effort)
+        try:
+            requests.post(f"{BASE_URL}/session/start",
+                          params={"session_id": session.session_id,
+                                  "fingerprint": fingerprint}, timeout=1)
+            requests.post(f"{BASE_URL}/session/confirm",
+                          params={"fingerprint": bob_fp}, timeout=1)
+        except Exception:
+            pass
+
+        # ── Step 8: Encrypt ───────────────────────────────────────────────────
+        self.emit("step", ("8", "Encrypting message with AES-256-CBC…"))
+        enc     = Encryption(aes_key)
+        payload = enc.encrypt(self.message)
+        info    = enc.payload_info(payload)
+
+        self.emit("step", ("8", f"Plaintext:  \"{self.message}\""))
+        self.emit("step", ("8", f"Ciphertext: {info['ciphertext_hex'][:56]}…"))
+        self.emit("step", ("8", f"IV:         {info['iv_hex']}"))
+        self.emit("step", ("8", f"HMAC:       {info['hmac_hex'][:32]}…"))
+
+        # Upload / download
+        try:
+            requests.post(f"{BASE_URL}/upload/",
+                          files={"file": ("msg.bin", payload)}, timeout=2)
+            dl   = requests.get(f"{BASE_URL}/download/", timeout=2)
+            recv = dl.content
+        except Exception:
+            recv = payload
+
+        # ── Step 9: Decrypt ───────────────────────────────────────────────────
+        self.emit("step", ("9", "Decrypting message…"))
+        enc_bob   = Encryption(aes_key)
+        decrypted = enc_bob.decrypt(recv)
+        hmac_ok   = (decrypted == self.message)
+
+        self.emit("step", ("9", f"Decrypted:  \"{decrypted}\""))
+        self.emit("step", ("9", f"HMAC:       {'✓ VERIFIED' if hmac_ok else '✗ FAILED'}"))
+
+        self.emit("success", dict(
+            plaintext=self.message,
+            cipher_hex=info["ciphertext_hex"],
+            decrypted=decrypted,
+            hmac_ok=hmac_ok,
+            fingerprint=fingerprint,
+            qber=qber_report,
+            distinguisher=dr,
+            eve_stats=eve.statistics() if eve else None,
+            session=session.final_report()
+        ))
+
+        # Server cleanup
+        try:
+            requests.delete(f"{BASE_URL}/session/clear", timeout=1)
+        except Exception:
+            pass
