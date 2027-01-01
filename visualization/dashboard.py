@@ -33,3 +33,12 @@ BLUE  = "#58a6ff"
 GOLD  = "#ffd700"
 ORANGE= "#ff8c42"
 GREY  = "#8b949e"
+
+
+def _style(ax, title=""):
+    ax.set_facecolor(PANEL)
+    for sp in ax.spines.values():
+        sp.set_color(BORDER)
+    ax.tick_params(colors=GREY, labelsize=8)
+    if title:
+        ax.set_title(title, color=WHITE, fontsize=10, fontweight="bold", pad=8)
