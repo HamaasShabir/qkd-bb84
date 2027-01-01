@@ -264,3 +264,10 @@ class EmbeddedDashboard:
         self.ax_qber.set_title(label, color=color, fontsize=9,
                                fontweight="bold", pad=6)
         self.canvas.draw_idle()
+
+    def reset(self):
+        for ax in [self.ax_qber, self.ax_status, self.ax_pipeline,
+                   self.ax_eve, self.ax_chat]:
+            ax.cla()
+        self._init_all()
+        self.canvas.draw_idle()
