@@ -165,3 +165,7 @@ class EmbeddedDashboard:
             self._ev[f] = ax.text(0.55, 0.92-i*0.18, "—", color=WHITE,
                                    fontsize=7.5, fontweight="bold",
                                    transform=ax.transAxes, va="top")
+
+    def _init_chat(self):
+        self._style(self.ax_chat, "End-to-End Encrypted Chat")
+        self.ax_chat.set_xticks([]); self.ax_chat.set_yticks([])
