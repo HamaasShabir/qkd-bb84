@@ -17,3 +17,8 @@ except Exception:
             matplotlib.use("wxAgg")
         except Exception:
             pass  # Fall back to whatever is available
+
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib.gridspec as gridspec
+from config import QBER_THRESHOLD, CHANNEL_NOISE_FLOOR
