@@ -161,3 +161,14 @@ class Dashboard:
 
     def update_pipeline(self, qubits=0, sifted=0, after_qber=0, aes_bits=256, msg_bytes=0):
         self._draw_pipeline(qubits, sifted, after_qber, aes_bits, msg_bytes)
+
+    def _init_eve(self):
+        ax = self.ax_eve
+        _style(ax, "Eve Statistics")
+        ax.set_xticks([]); ax.set_yticks([])
+        self._ev = {}
+        fields = ["Status","Intercepted","Wrong Basis","Wrong Basis %","Est. Info Gain"]
+        for i, f in enumerate(fields):
+            ax.text(0.04, 0.90-i*0.17, f+":", color=GREY, fontsize=8, transform=ax.transAxes, va="top")
+            self._ev[f] = ax.text(0.55, 0.90-i*0.17, "—", color=WHITE, fontsize=8,
+                                   fontweight="bold", transform=ax.transAxes, va="top")
