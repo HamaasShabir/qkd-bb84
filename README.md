@@ -92,3 +92,14 @@ enhanced_qkd/
 
 ---
 
+## Expected Output
+
+**Scenario A (No Eve):**
+- QBER ~2% → below 11% → SECURE
+- AES-256 key derived
+- Message encrypted and decrypted successfully
+
+**Scenario B (Eve Present):**
+- QBER ~25% → above 11% → SESSION ABORTED
+- No key generated
+- No message sent
