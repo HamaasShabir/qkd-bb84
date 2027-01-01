@@ -16,3 +16,39 @@ class QBERGraph:
         self.qubit_nums  = []
         self.eve_events  = []   # Indices where Eve introduced errors
         self._setup()
+
+    def _setup(self):
+        ax = self.ax
+        ax.set_facecolor("#0d1117")
+        ax.set_title("Live QBER Monitor", color="white", fontsize=12, fontweight="bold", pad=10)
+        ax.set_xlabel("Sifted Key Position", color="#aaaaaa", fontsize=9)
+        ax.set_ylabel("Quantum Bit Error Rate", color="#aaaaaa", fontsize=9)
+        ax.tick_params(colors="#aaaaaa")
+        for spine in ax.spines.values():
+            spine.set_color("#333333")
+        ax.set_ylim(0, 0.40)
+        ax.set_xlim(0, 1)
+        ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda y, _: f"{y:.0%}"))
+
+        # Threshold line
+        self.threshold_line = ax.axhline(
+            y=QBER_THRESHOLD, color="#ff4444", linewidth=1.5,
+            linestyle="--", label=f"Abort Threshold ({QBER_THRESHOLD:.0%})", zorder=3
+        )
+        # Noise floor line
+        self.noise_line = ax.axhline(
+            y=CHANNEL_NOISE_FLOOR, color="#44ff88", linewidth=1.0,
+            linestyle=":", label=f"Noise Floor ({CHANNEL_NOISE_FLOOR:.0%})", zorder=3
+        )
+        # QBER line (starts empty)
+        self.qber_line, = ax.plot([], [], color="#44aaff", linewidth=2.0,
+                                  label="Observed QBER", zorder=4)
+        # Eve events (scatter)
+        self.eve_scatter = ax.scatter([], [], color="#ff8800", s=20,
+                                      zorder=5, label="Eve Error", alpha=0.7)
+        # Shaded safe zone
+        ax.axhspan(0, CHANNEL_NOISE_FLOOR + 0.02, alpha=0.08, color="#44ff88")
+        ax.axhspan(QBER_THRESHOLD, 0.40, alpha=0.08, color="#ff4444")
+
+        ax.legend(loc="upper left", fontsize=8,
+                  facecolor="#1a1a2e", edgecolor="#333333", labelcolor="white")
