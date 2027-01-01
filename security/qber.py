@@ -7,3 +7,13 @@ import numpy as np
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from config import QBER_THRESHOLD, QBER_SAMPLE_FRACTION, MIN_SIFTED_KEY_BITS
+
+
+class SessionAbortException(Exception):
+    def __init__(self, qber: float, threshold: float):
+        self.qber      = qber
+        self.threshold = threshold
+        super().__init__(
+            f"SESSION ABORTED — QBER {qber:.2%} exceeds threshold {threshold:.2%}. "
+            "Eavesdropper detected."
+        )
