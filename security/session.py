@@ -65,3 +65,6 @@ class Session:
         self.data["error"] = error
         self.end_time = time.time()
         self._log(SessionState.FAILED, error)
+
+    def duration(self) -> float:
+        return round((self.end_time or time.time()) - self.start_time, 2)
