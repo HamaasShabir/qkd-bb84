@@ -20,3 +20,49 @@ class Distinguisher:
         self.noise_floor = noise_floor
         self.threshold   = threshold
         self.margin      = margin
+
+    def analyse(self, qber: float, sample_size: int) -> dict:
+        """
+        Classify channel security and estimate Eve's intercept fraction.
+
+        Eve adds ~0.25 per intercepted qubit to QBER:
+          Eve wrong basis 50% × wrong result 50% = 25% error per intercepted qubit.
+        """
+        anomalous    = max(0.0, qber - self.noise_floor)
+        eve_fraction = min(1.0, anomalous / 0.25) if anomalous > 0 else 0.0
+        confidence   = self._confidence(qber, sample_size)
+
+        safe_limit = self.noise_floor + self.margin
+
+        if qber <= safe_limit:
+            classification = self.CLEAN
+            description    = (
+                f"QBER {qber:.2%} is within noise floor ({self.noise_floor:.0%} "
+                f"+ {self.margin:.0%} margin). No eavesdropper detected."
+            )
+        elif qber < self.threshold:
+            classification = self.SUSPICIOUS
+            description    = (
+                f"QBER {qber:.2%} is above noise floor but below abort threshold "
+                f"({self.threshold:.0%}). Possible partial interception of "
+                f"~{eve_fraction:.0%} of qubits. Proceeding with caution."
+            )
+        else:
+            classification = self.COMPROMISED
+            description    = (
+                f"QBER {qber:.2%} exceeds abort threshold ({self.threshold:.0%}). "
+                f"Estimated ~{eve_fraction:.0%} of qubits intercepted. "
+                "Session will be aborted."
+            )
+
+        return {
+            "classification":   classification,
+            "eve_fraction_pct": round(eve_fraction * 100, 1),
+            "confidence_pct":   round(confidence * 100, 1),
+            "qber":             round(qber, 4),
+            "anomalous_error":  round(anomalous, 4),
+            "noise_floor":      self.noise_floor,
+            "threshold":        self.threshold,
+            "sample_size":      sample_size,
+            "description":      description,
+        }
