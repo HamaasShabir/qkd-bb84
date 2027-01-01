@@ -71,3 +71,13 @@ class Session:
 
     def succeeded(self) -> bool:
         return self.state == SessionState.KEY_CONFIRMED
+
+    def final_report(self) -> dict:
+        r = {
+            "session_id": self.session_id,
+            "outcome":    self.state.value,
+            "duration_s": self.duration(),
+            "history":    self.history,
+        }
+        r.update(self.data)
+        return r
