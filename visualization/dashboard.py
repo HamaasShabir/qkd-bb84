@@ -114,3 +114,14 @@ class Dashboard:
                 ey = [running_qber[p] for p in valid]
                 self.eve_dots.set_offsets(np.column_stack([valid, ey]))
         self.fig.canvas.draw_idle()
+
+    def _init_status(self):
+        ax = self.ax_status
+        _style(ax, "Session Status")
+        ax.set_xticks([]); ax.set_yticks([])
+        self._st = {}
+        fields = ["Session ID","State","Duration","Qubits","Sifted","QBER","Eve Active","Outcome"]
+        for i, f in enumerate(fields):
+            ax.text(0.04, 0.93-i*0.115, f+":", color=GREY, fontsize=8, transform=ax.transAxes, va="top")
+            self._st[f] = ax.text(0.50, 0.93-i*0.115, "—", color=WHITE, fontsize=8,
+                                   fontweight="bold", transform=ax.transAxes, va="top")
