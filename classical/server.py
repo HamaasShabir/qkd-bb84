@@ -58,3 +58,8 @@ async def session_clear():
     for k in _store:
         _store[k] = None
     return {"status": "cleared"}
+
+
+# ── Server lifecycle ──────────────────────────────────────────────────────────
+
+_srv = None
