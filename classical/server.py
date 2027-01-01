@@ -24,3 +24,11 @@ async def upload(file: UploadFile = File(...)):
     _store["message"] = data
     _store["msg_hash"]= hashlib.sha256(data).hexdigest().upper()
     return {"status": "ok", "bytes": len(data), "sha256": _store["msg_hash"]}
+
+
+@app.get("/download/")
+async def download():
+    if _store["message"] is None:
+        raise HTTPException(404, "No message stored.")
+    return Response(content=_store["message"],
+                    media_type="application/octet-stream")
