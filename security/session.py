@@ -26,3 +26,11 @@ class Session:
         self.history     = []
         self.data        = {}
         self._log(SessionState.INITIATED)
+
+    def _log(self, state: SessionState, note: str = ""):
+        self.state = state
+        self.history.append({
+            "state":     state.value,
+            "timestamp": round(time.time() - self.start_time, 3),
+            "note":      note,
+        })
