@@ -51,3 +51,10 @@ async def session_confirm(fingerprint: str):
         "alice_fp":   _store["alice_fp"],
         "bob_fp":     _store["bob_fp"],
     }
+
+
+@app.delete("/session/clear")
+async def session_clear():
+    for k in _store:
+        _store[k] = None
+    return {"status": "cleared"}
