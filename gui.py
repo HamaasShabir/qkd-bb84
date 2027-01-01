@@ -224,3 +224,35 @@ class EmbeddedDashboard:
             self._ev["Wrong Basis %"].set_text(f"{stats.get('wrong_basis_pct',0):.1f}%")
             self._ev["Est. Info Gain"].set_text(f"{stats.get('estimated_info_gain',0):.1f}%")
         self.canvas.draw_idle()
+
+    def show_chat(self, plaintext, cipher_hex, decrypted, aborted=False):
+        ax = self.ax_chat
+        ax.cla(); self._style(ax, "End-to-End Encrypted Chat")
+        ax.set_xticks([]); ax.set_yticks([])
+        if aborted:
+            ax.text(0.5, 0.55, "SESSION ABORTED",
+                    color=RED, fontsize=14, fontweight="bold",
+                    ha="center", va="center", transform=ax.transAxes)
+            ax.text(0.5, 0.35, "Eavesdropper detected · No key generated · No message sent",
+                    color=ORANGE, fontsize=9,
+                    ha="center", va="center", transform=ax.transAxes)
+            self.canvas.draw_idle(); return
+        ct = (cipher_hex[:88]+"…") if len(cipher_hex) > 88 else cipher_hex
+        ax.text(0.01, 0.88, 'Alice sends:', color=GREY, fontsize=8, transform=ax.transAxes)
+        ax.text(0.16, 0.88, f'"{plaintext}"', color=GREEN, fontsize=9,
+                fontweight="bold", transform=ax.transAxes)
+        ax.text(0.01, 0.66, 'AES-256-CBC Ciphertext:', color=GREY, fontsize=8, transform=ax.transAxes)
+        ax.text(0.01, 0.54, ct, color=ORANGE, fontsize=7,
+                fontfamily="monospace", transform=ax.transAxes)
+        ax.annotate("", xy=(0.5, 0.30), xytext=(0.5, 0.40),
+                    xycoords="axes fraction",
+                    arrowprops=dict(arrowstyle="->", color=BLUE, lw=2))
+        ax.text(0.52, 0.34, "Transmitted over classical channel",
+                color=GREY, fontsize=7, transform=ax.transAxes)
+        ax.text(0.01, 0.18, 'Bob decrypts:', color=GREY, fontsize=8, transform=ax.transAxes)
+        ax.text(0.16, 0.18, f'"{decrypted}"', color=GREEN, fontsize=9,
+                fontweight="bold", transform=ax.transAxes)
+        ax.text(0.01, 0.05,
+                "HMAC-SHA256 verified  ·  AES-256-CBC  ·  QKD-derived key  ·  Quantum-secure ✓",
+                color=GREEN, fontsize=8, transform=ax.transAxes)
+        self.canvas.draw_idle()
