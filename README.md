@@ -14,3 +14,13 @@ A complete implementation of the BB84 Quantum Key Distribution protocol with:
 
 ---
 
+## Installation
+
+```bash
+pip install -r requirements.txt
+```
+
+Requires Python 3.10+
+
+---
+
