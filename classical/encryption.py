@@ -28,3 +28,20 @@ class Encryption:
         ciphertext = cipher.encrypt(pad(plaintext.encode("utf-8"), BLOCK))
         mac        = hmac.new(self.key, iv + ciphertext, hashlib.sha256).digest()
         return iv + ciphertext + mac
+
+    def decrypt(self, payload: bytes) -> str:
+        """
+        Verifies HMAC then decrypts. Raises ValueError on any tamper.
+        """
+        if len(payload) < IV_SZ + MAC_SZ + BLOCK:
+            raise ValueError("Payload too short — possibly corrupted.")
+        iv         = payload[:IV_SZ]
+        mac        = payload[-MAC_SZ:]
+        ciphertext = payload[IV_SZ:-MAC_SZ]
+
+        expected = hmac.new(self.key, iv + ciphertext, hashlib.sha256).digest()
+        if not hmac.compare_digest(mac, expected):
+            raise ValueError("HMAC mismatch — message tampered or wrong key.")
+
+        cipher = AES.new(self.key, AES.MODE_CBC, iv)
+        return unpad(cipher.decrypt(ciphertext), BLOCK).decode("utf-8")
