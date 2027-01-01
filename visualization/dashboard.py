@@ -256,3 +256,13 @@ class Dashboard:
             verticalalignment="bottom"
         )
         self.fig.canvas.draw_idle()
+
+    def update_eve_panel(self, active=False, intercepted=0, wrong_basis=0,
+                          info_gain=0.0, eve_fraction=0.0, confidence=0.0):
+        """Alias — maps to update_eve_stats with compatible stats dict."""
+        self.update_eve_stats(active, stats={
+            "intercepted":          intercepted,
+            "wrong_basis_guesses":  wrong_basis,
+            "wrong_basis_pct":      round(wrong_basis / max(intercepted,1) * 100, 1),
+            "estimated_info_gain":  info_gain,
+        })
