@@ -567,3 +567,124 @@ class QKDApp:
         dash_frame = tk.Frame(right, bg=BG)
         dash_frame.pack(fill=tk.BOTH, expand=True)
         self.dashboard = EmbeddedDashboard(dash_frame)
+
+    def _build_controls(self, parent):
+        ctrl = tk.LabelFrame(parent, text=" Configuration ",
+                             bg=BG, fg=BLUE,
+                             font=("Helvetica",10,"bold"),
+                             bd=1, relief=tk.SOLID,
+                             highlightbackground=BORDER)
+        ctrl.pack(fill=tk.X, padx=6, pady=(0,6))
+
+        def row(label, widget_fn, **kw):
+            f = tk.Frame(ctrl, bg=BG)
+            f.pack(fill=tk.X, padx=8, pady=3)
+            tk.Label(f, text=label, bg=BG, fg=GREY,
+                     font=("Helvetica",9), width=16, anchor="w").pack(side=tk.LEFT)
+            w = widget_fn(f, **kw)
+            w.pack(side=tk.LEFT, fill=tk.X, expand=True)
+            return w
+
+        # Scenario
+        self.scenario_var = tk.StringVar(value="a")
+        sf = tk.Frame(ctrl, bg=BG); sf.pack(fill=tk.X, padx=8, pady=4)
+        tk.Label(sf, text="Scenario:", bg=BG, fg=GREY,
+                 font=("Helvetica",9), width=16, anchor="w").pack(side=tk.LEFT)
+        for val, label in [("a","  Scenario A  (No Eve)"),
+                            ("b","  Scenario B  (Eve Present)"),
+                            ("both","  Run Both")]:
+            tk.Radiobutton(sf, text=label, variable=self.scenario_var,
+                           value=val, bg=BG, fg=WHITE, selectcolor=DARK2,
+                           activebackground=BG, activeforeground=WHITE,
+                           font=("Helvetica",9)).pack(side=tk.LEFT, padx=4)
+
+        # Qubits slider
+        qf = tk.Frame(ctrl, bg=BG); qf.pack(fill=tk.X, padx=8, pady=3)
+        tk.Label(qf, text="Qubits:", bg=BG, fg=GREY,
+                 font=("Helvetica",9), width=16, anchor="w").pack(side=tk.LEFT)
+        self.qubit_var = tk.IntVar(value=NUM_QUBITS)
+        self.qubit_label = tk.Label(qf, text=str(NUM_QUBITS), bg=BG, fg=WHITE,
+                                     font=("Helvetica",9), width=5)
+        self.qubit_label.pack(side=tk.RIGHT)
+        sl = tk.Scale(qf, from_=50, to=1000, orient=tk.HORIZONTAL,
+                      variable=self.qubit_var, bg=BG, fg=WHITE,
+                      troughcolor=DARK2, highlightthickness=0,
+                      showvalue=False,
+                      command=lambda v: self.qubit_label.config(text=v))
+        sl.pack(side=tk.LEFT, fill=tk.X, expand=True)
+
+        # Eve intercept probability
+        ef = tk.Frame(ctrl, bg=BG); ef.pack(fill=tk.X, padx=8, pady=3)
+        tk.Label(ef, text="Eve intercept %:", bg=BG, fg=GREY,
+                 font=("Helvetica",9), width=16, anchor="w").pack(side=tk.LEFT)
+        self.eve_prob_var = tk.DoubleVar(value=1.0)
+        self.eve_prob_label = tk.Label(ef, text="100%", bg=BG, fg=RED,
+                                        font=("Helvetica",9), width=5)
+        self.eve_prob_label.pack(side=tk.RIGHT)
+        def ep_cb(v):
+            pct = round(float(v)*100)
+            self.eve_prob_label.config(text=f"{pct}%",
+                fg=RED if pct > 50 else ORANGE if pct > 0 else GREEN)
+        tk.Scale(ef, from_=0.0, to=1.0, resolution=0.05,
+                 orient=tk.HORIZONTAL, variable=self.eve_prob_var,
+                 bg=BG, fg=WHITE, troughcolor=DARK2, highlightthickness=0,
+                 showvalue=False, command=ep_cb).pack(side=tk.LEFT, fill=tk.X, expand=True)
+
+        # Noise floor
+        nf = tk.Frame(ctrl, bg=BG); nf.pack(fill=tk.X, padx=8, pady=3)
+        tk.Label(nf, text="Channel noise %:", bg=BG, fg=GREY,
+                 font=("Helvetica",9), width=16, anchor="w").pack(side=tk.LEFT)
+        self.noise_var = tk.DoubleVar(value=0.02)
+        self.noise_label = tk.Label(nf, text="2%", bg=BG, fg=WHITE,
+                                     font=("Helvetica",9), width=5)
+        self.noise_label.pack(side=tk.RIGHT)
+        def nf_cb(v):
+            self.noise_label.config(text=f"{round(float(v)*100)}%")
+        tk.Scale(nf, from_=0.0, to=0.10, resolution=0.005,
+                 orient=tk.HORIZONTAL, variable=self.noise_var,
+                 bg=BG, fg=WHITE, troughcolor=DARK2, highlightthickness=0,
+                 showvalue=False, command=nf_cb).pack(side=tk.LEFT, fill=tk.X, expand=True)
+
+        # Message
+        mf = tk.Frame(ctrl, bg=BG); mf.pack(fill=tk.X, padx=8, pady=3)
+        tk.Label(mf, text="Message:", bg=BG, fg=GREY,
+                 font=("Helvetica",9), width=16, anchor="w").pack(side=tk.LEFT)
+        self.msg_var = tk.StringVar(value="SECURE TRANSMISSION CONFIRMED")
+        tk.Entry(mf, textvariable=self.msg_var, bg=DARK2, fg=GREEN,
+                 insertbackground=GREEN, font=("Courier",9),
+                 relief=tk.FLAT, bd=4).pack(side=tk.LEFT, fill=tk.X, expand=True)
+
+        # Run button
+        btn_frame = tk.Frame(ctrl, bg=BG)
+        btn_frame.pack(fill=tk.X, padx=8, pady=(6,8))
+
+        self.run_btn = tk.Button(
+            btn_frame, text="▶  Run QKD Session",
+            bg=BLUE, fg=BG, font=("Helvetica",10,"bold"),
+            activebackground="#4090dd", activeforeground=BG,
+            relief=tk.FLAT, padx=12, pady=6,
+            cursor="hand2", command=self._on_run)
+        self.run_btn.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0,4))
+
+        self.reset_btn = tk.Button(
+            btn_frame, text="↺  Reset",
+            bg=DARK2, fg=GREY, font=("Helvetica",10),
+            activebackground=BORDER, activeforeground=WHITE,
+            relief=tk.FLAT, padx=8, pady=6,
+            cursor="hand2", command=self._on_reset)
+        self.reset_btn.pack(side=tk.LEFT)
+
+        # Progress bar
+        pb_frame = tk.Frame(ctrl, bg=BG)
+        pb_frame.pack(fill=tk.X, padx=8, pady=(0,6))
+        self.progress = ttk.Progressbar(pb_frame, mode="determinate",
+                                         style="TProgressbar")
+        self.progress.pack(fill=tk.X)
+        self.progress_label = tk.Label(pb_frame, text="Ready",
+                                        bg=BG, fg=GREY, font=("Helvetica",8))
+        self.progress_label.pack(anchor="w")
+
+        # Status badge
+        self.badge = tk.Label(ctrl, text="● IDLE", bg=BG, fg=GREY,
+                               font=("Helvetica",10,"bold"))
+        self.badge.pack(pady=(0,8))
