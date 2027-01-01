@@ -16,3 +16,11 @@ _store = {
     "bob_fp":     None,
     "session_id": None,
 }
+
+
+@app.post("/upload/")
+async def upload(file: UploadFile = File(...)):
+    data              = await file.read()
+    _store["message"] = data
+    _store["msg_hash"]= hashlib.sha256(data).hexdigest().upper()
+    return {"status": "ok", "bytes": len(data), "sha256": _store["msg_hash"]}
