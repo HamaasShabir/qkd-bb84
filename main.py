@@ -518,3 +518,7 @@ def main():
         if not args.no_server:
             stop_server()
         console.print("[dim]Done.[/dim]")
+
+
+if __name__ == "__main__":
+    main()
