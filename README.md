@@ -53,3 +53,17 @@ python main.py --no-server
 
 ---
 
+## Configuration
+
+All parameters are in `config.py`:
+
+| Parameter | Default | Description |
+|---|---|---|
+| NUM_QUBITS | 1000 | Qubits per session |
+| QBER_THRESHOLD | 0.11 | 11% abort threshold |
+| QBER_SAMPLE_FRACTION | 0.50 | Fraction of sifted key used for QBER |
+| CHANNEL_NOISE_FLOOR | 0.02 | Natural channel noise |
+| EVE_INTERCEPT_PROB | 1.0 | Eve intercept fraction (0.0–1.0) |
+
+---
+
