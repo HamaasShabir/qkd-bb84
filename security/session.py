@@ -38,3 +38,7 @@ class Session:
     def set_transmitting(self, num_qubits: int):
         self.data["num_qubits"] = num_qubits
         self._log(SessionState.TRANSMITTING, f"{num_qubits} qubits")
+
+    def set_sifting(self, stats: dict):
+        self.data["sifting"] = stats
+        self._log(SessionState.SIFTING, f"sifted={stats['sifted_length']}")
