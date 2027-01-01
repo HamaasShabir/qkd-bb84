@@ -5,3 +5,4 @@
 import math
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+from config import CHANNEL_NOISE_FLOOR, QBER_THRESHOLD, SUSPICIOUS_MARGIN
