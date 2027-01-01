@@ -529,3 +529,11 @@ class QKDApp:
         self._build_ui()
         self._start_server()
         self._poll()
+
+    # ── Server ────────────────────────────────────────────────────────────────
+    def _start_server(self):
+        try:
+            start_server(SERVER_HOST, SERVER_PORT)
+            time.sleep(1.0)
+        except Exception:
+            pass
