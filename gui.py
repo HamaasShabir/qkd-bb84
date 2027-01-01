@@ -115,3 +115,17 @@ class EmbeddedDashboard:
                                      zorder=5, alpha=0.8, label="Eve error")
         ax.legend(loc="upper right", fontsize=7,
                   facecolor=PANEL, edgecolor=BORDER, labelcolor=WHITE)
+
+    def _init_status(self):
+        ax = self.ax_status
+        self._style(ax, "Session Status")
+        ax.set_xticks([]); ax.set_yticks([])
+        self._st = {}
+        fields = ["Session ID","State","Duration","Qubits",
+                  "Sifted","QBER","Eve","Outcome"]
+        for i, f in enumerate(fields):
+            ax.text(0.04, 0.96-i*0.12, f+":", color=GREY, fontsize=7.5,
+                    transform=ax.transAxes, va="top")
+            self._st[f] = ax.text(0.48, 0.96-i*0.12, "—", color=WHITE,
+                                   fontsize=7.5, fontweight="bold",
+                                   transform=ax.transAxes, va="top")
