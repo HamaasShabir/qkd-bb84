@@ -294,3 +294,9 @@ class PipelineRunner:
 
     def emit(self, event, data=None):
         self.q.put((event, data))
+
+    def run(self):
+        try:
+            self._pipeline()
+        except Exception as e:
+            self.emit("error", traceback.format_exc())
